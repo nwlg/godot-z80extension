@@ -1,0 +1,44 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2026.03.28 - 20:46:20]
+
+test0.asm
+Errors: 0
+
+       1   00:0000                      	output test.bin
+       2   00:8000                      
+       3   00:8000                      	org  8000h          ; Dirección de carga
+       4   00:8000                      
+       5   00:8000                      Inicio:
+       6   00:8000  3A 00 90                ld   a, (9000h)     ; Lee primer byte en A
+       7   00:8003  47                      ld   b, a           ; Guarda el primer valor en B
+       8   00:8004                      
+       9   00:8004  3A 01 90                ld   a, (9001h)     ; Lee segundo byte en A
+      10   00:8007                      
+      11   00:8007  80                      add  a, b           ; Suma A = A + B  (resultado en A)
+      12   00:8008                      
+      13   00:8008  32 02 90                ld   (9002h), a     ; Guarda el resultado en 0x9002
+      14   00:800B                      
+      15   00:800B  18 FE                   jr	$
+      16   00:800D                      
+      17   00:800D                          end
+
+    LABELS
+-------------------------------------------------
+00:00008000 X Inicio
+
+
+ Output: test0.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00008000  Size: *  Used: 00000000
+
+    No output
+
+ Output: test.bin
+-------------------------------------------------
+
+ Page: 00
+  Org: 00008000  Size: *  Used: 0000000D
+
+   Address   Length Align   Label
+   00008000      13         Inicio

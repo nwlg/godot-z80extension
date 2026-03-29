@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Z80Node" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Complete, cycle-accurate Z80 CPU emulator.
+	</brief_description>
+	<description>
+		This node (Z80Node) is a GDExtension plugin that encapsulates a C++ Z80 emulator and exposes it to GDScript in the most user-friendly way possible. It maintains internal RAM and I/O port arrays with very low overhead and no GDScript latencies.
+		[br][br]
+		It is ideal for integrating into a [method _process] loop that runs at 60 fps and executes processor cycles corresponding to the desired machine, triggering for example VBLANK interrupts manually every frame.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_cycles">
+			<return type="int" />
+			<param index="0" name="n" type="int" />
+			<description>
+				Advances the execution of the processor by approximately [param n] T-states (cycles).
+				[br]The Z80 does not interrupt execution in the middle of an instruction no matter how long it is, so the method returns an integer indicating how many extra cycles were executed. This remainder can be subtracted from the next iteration.
+			</description>
+		</method>
+		<method name="get_memory" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				[b]Debug/Export:[/b] Returns a complete copy of the abstract 64 KB of emulated RAM.
+			</description>
+		</method>
+		<method name="get_port_out" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="port" type="int" />
+			<description>
+				Checks the I/O interface. Returns the most recent value that the Z80 exported through the port [param port] to the outside world.
+			</description>
+		</method>
+		<method name="get_ports_in" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns the 256 inbound (read) ports as a [PackedByteArray].
+			</description>
+		</method>
+		<method name="get_ports_out" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns the 256 outbound (write) ports as a [PackedByteArray].
+			</description>
+		</method>
+		<method name="get_registers" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary containing the entire internal state of the CPU, useful for writing a debugger. Includes keys such as [code]PC[/code], [code]SP[/code], [code]AF[/code], [code]BC[/code], [code]DE[/code], [code]HL[/code], among others relevant to the Z80.
+			</description>
+		</method>
+		<method name="load_binary">
+			<return type="void" />
+			<param index="0" name="data" type="PackedByteArray" />
+			<param index="1" name="base_addr" type="int" />
+			<description>
+				Fast loading tool. Dumps the entire contents of the [param data] buffer into the emulated memory starting at the hexadecimal address [param base_addr]. Ideal for injecting a ROM.
+			</description>
+		</method>
+		<method name="mem_read" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="addr" type="int" />
+			<description>
+				Performs an individual read of the machine's memory, returning a byte from 0 to 255.
+			</description>
+		</method>
+		<method name="mem_write">
+			<return type="void" />
+			<param index="0" name="addr" type="int" />
+			<param index="1" name="val" type="int" />
+			<description>
+				Writes a byte [param val] directly from Godot to RAM memory at the address [param addr].
+			</description>
+		</method>
+		<method name="reset">
+			<return type="void" />
+			<description>
+				Clears the pointers, [code]PC[/code], interrupt vector, T states, and active pins, simulating a physical hardware Reset. [b]Note:[/b] RAM memory maintains its state from before the reset.
+			</description>
+		</method>
+		<method name="set_memory">
+			<return type="void" />
+			<param index="0" name="data" type="PackedByteArray" />
+			<description>
+				Destroys the entire RAM array and assigns a completely new one sourced from this buffer. [param data] must forcibly have a size of 65536 elements.
+			</description>
+		</method>
+		<method name="set_pc">
+			<return type="void" />
+			<param index="0" name="addr" type="int" />
+			<description>
+				Forcibly sets the Program Counter ([code]PC[/code]) in the microprocessor to the 16-bit memory address dictated by [param addr]. If your ROM starts in a memory segment other than Zero, it is necessary to use this instruction to start or resume the thread.
+			</description>
+		</method>
+		<method name="set_port_in">
+			<return type="void" />
+			<param index="0" name="port" type="int" />
+			<param index="1" name="value" type="int" />
+			<description>
+				Statically preconfigures external reading of peripherals. When the emulator decodes an [code]IN A, (n)[/code], it will immediately catch the byte value set here.
+			</description>
+		</method>
+		<method name="trigger_int">
+			<return type="void" />
+			<param index="0" name="bus_data" type="int" />
+			<description>
+				Raises the physical interrupt pin (INT). Once the current instruction finishes, the data bus in the Z80 will receive the address provided in [param bus_data] to decide where to execute the Vblank interrupt routine from (for example, 0xFF in standard hardware).
+			</description>
+		</method>
+		<method name="trigger_nmi">
+			<return type="void" />
+			<description>
+				Triggers the NMI (Non-Maskable Interrupt) pin, abruptly interrupting the CPU and forcing it to the native error frame or other critical handlers specific to the architecture being run.
+			</description>
+		</method>
+	</methods>
+</class>
