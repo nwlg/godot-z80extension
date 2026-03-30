@@ -156,35 +156,35 @@ extends Node2D
 var breakpoints: PackedInt32Array = []
 
 func _ready():
-    # Load MSX ROM at 0x4000
-    var f := FileAccess.open("res://rom.bin", FileAccess.READ)
-    cpu.load_binary(f.get_buffer(f.get_length()), 0x4000)
+	# Load MSX ROM at 0x4000
+	var f := FileAccess.open("res://rom.bin", FileAccess.READ)
+	cpu.load_binary(f.get_buffer(f.get_length()), 0x4000)
 
-    # Initial state captured from OpenMSX
-    cpu.set_registers({
-        "AF": 0x0124, "BC": 0x0001, "DE": 0x4122, "HL": 0x4004,
-        "IX": 0x4122, "IY": 0x0124, "SP": 0xF08E,
-        "IFF1": 0, "IFF2": 0, "IM": 1, "PC": 0x4122,
-    })
+	# Initial state captured from OpenMSX
+	cpu.set_registers({
+		"AF": 0x0124, "BC": 0x0001, "DE": 0x4122, "HL": 0x4004,
+		"IX": 0x4122, "IY": 0x0124, "SP": 0xF08E,
+		"IFF1": 0, "IFF2": 0, "IM": 1, "PC": 0x4122,
+	})
 
-    cpu.set_port_in_callback(_on_port_in)
-    cpu.set_port_out_callback(_on_port_out)
+	cpu.set_port_in_callback(_on_port_in)
+	cpu.set_port_out_callback(_on_port_out)
 
 func _physics_process(_delta):    # 50 Hz
-    vdp_status |= 0x80            # set vsync flag
-    cpu.trigger_int(0xFF)
-    
-    # Execute frame cycles with breakpoint awareness
-    var n = cpu.execute_cycles_with_breakpoints(71591, breakpoints)
-    if n == -1:
-        print("Breakpoint hit at: %04X" % cpu.get_instr_pc())
+	vdp_status |= 0x80            # set vsync flag
+	cpu.trigger_int(0xFF)
+	
+	# Execute frame cycles with breakpoint awareness
+	var n = cpu.execute_cycles_with_breakpoints(71591, breakpoints)
+	if n == -1:
+		print("Breakpoint hit at: %04X" % cpu.get_instr_pc())
 
 func _on_port_in(port: int) -> int:
-    if port == 0x99:
-        cpu.clear_int()           # VDP releases /INT on status read
-        return 0x80               # bit 7 = vsync flag active
-    return 0xFF
+	if port == 0x99:
+		cpu.clear_int()           # VDP releases /INT on status read
+		return 0x80               # bit 7 = vsync flag active
+	return 0xFF
 
 func _on_port_out(port: int, value: int) -> void:
-    pass  # handle VDP, PSG, etc. writes here
+	pass  # handle VDP, PSG, etc. writes here
 ```

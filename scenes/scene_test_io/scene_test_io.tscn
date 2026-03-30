@@ -241,8 +241,38 @@ text = "Actividad I/O:"
 
 [node name="Log" type="RichTextLabel" parent="UI/Root/VMain/HContent/VRight" unique_id=274380507]
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 2
 theme_override_constants/line_separation = 2
 theme_override_font_sizes/normal_font_size = 12
-text = "Esperando inicio..."
+text = "Waiting..."
 scroll_following = true
+
+[node name="HSepVRAM" type="HSeparator" parent="UI/Root/VMain/HContent/VRight" unique_id=100000200]
+layout_mode = 2
+
+[node name="LblVRAMTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000201]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "── VRAM Viewer ──"
+horizontal_alignment = 1
+
+[node name="HVRAMScroll" type="HBoxContainer" parent="UI/Root/VMain/HContent/VRight" unique_id=100000202]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="VRAMText" type="RichTextLabel" parent="UI/Root/VMain/HContent/VRight/HVRAMScroll" unique_id=100000203]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_active = false
+theme_override_font_sizes/normal_font_size = 11
+
+[node name="VRAMScrollBar" type="VScrollBar" parent="UI/Root/VMain/HContent/VRight/HVRAMScroll" unique_id=100000204]
+layout_mode = 2
+size_flags_vertical = 3
+min_value = 0.0
+max_value = 1024.0
+page = 16.0
+step = 1.0

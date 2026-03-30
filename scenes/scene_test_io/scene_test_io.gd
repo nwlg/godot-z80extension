@@ -35,6 +35,13 @@ extends Node2D
 @onready var lbl_prev: Label = $UI/Root/VMain/HContent/VRight/LblPrev
 @onready var lbl_next: Label = $UI/Root/VMain/HContent/VRight/LblNext
 
+# VRAM Viewer
+@onready var vram_text: RichTextLabel = $UI/Root/VMain/HContent/VRight/HVRAMScroll/VRAMText
+@onready var vram_scrollbar: VScrollBar = $UI/Root/VMain/HContent/VRight/HVRAMScroll/VRAMScrollBar
+const VRAM_COLS := 16   # bytes per row
+const VRAM_ROWS := 24   # visible rows at once
+var _vram_scroll_row := 0
+
 # ── Emulation State ───────────────────────────────────────────────────────────
 enum Mode { STOPPED, RUNNING, PAUSED }
 var mode: Mode = Mode.PAUSED
@@ -153,6 +160,11 @@ func _ready() -> void:
 	
 	btn_add_bp.pressed.connect(_on_btn_add_bp)
 	list_bp.item_clicked.connect(_on_list_bp_item_clicked)
+
+	# VRAM viewer scrollbar — total rows = 16384 / VRAM_COLS
+	vram_scrollbar.max_value = (VRAM_SIZE / VRAM_COLS) - VRAM_ROWS
+	vram_scrollbar.page = VRAM_ROWS
+	vram_scrollbar.value_changed.connect(func(v): _vram_scroll_row = int(v); _update_vram_viewer())
 
 	# Starts paused: Step and StepOver available from the beginning
 	btn_run.text           = "▶ Continue"
@@ -355,6 +367,10 @@ func _refresh_ui() -> void:
 	# Ports log
 	_update_ports_log()
 
+	# VRAM viewer — only when paused (step, breakpoint, manual pause)
+	if mode == Mode.PAUSED:
+		_update_vram_viewer()
+
 func _dasm_at(addr: int) -> String:
 	var rd := func(a): return cpu.mem_read(a)
 	var r: Dictionary = Z80Dasm.disasm(rd, addr)
@@ -381,6 +397,19 @@ func _update_ports_log() -> void:
 	if text.is_empty():
 		text = "(no I/O activity)"
 	log_label.text = text
+
+func _update_vram_viewer() -> void:
+	var total_rows: int = VRAM_SIZE / VRAM_COLS
+	var end_row: int = min(_vram_scroll_row + VRAM_ROWS, total_rows)
+	var text := "[font_size=11]"
+	for row in range(_vram_scroll_row, end_row):
+		var addr: int = row * VRAM_COLS
+		text += "[color=#888888]%04X[/color] "  % addr
+		for col in range(VRAM_COLS):
+			text += "%02X " % vram[addr + col]
+		text += "\n"
+	text += "[/font_size]"
+	vram_text.text = text
 
 func _log(text: String) -> void:
 	print(text)
