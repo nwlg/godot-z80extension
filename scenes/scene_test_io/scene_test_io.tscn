@@ -1,0 +1,223 @@
+[gd_scene format=3 uid="uid://dybryx4rkmmis"]
+
+[ext_resource type="Script" uid="uid://do7et1jg0yj4d" path="res://scenes/scene_test_io/scene_test_io.gd" id="1_testio"]
+
+[node name="SceneTestIO" type="Node2D" unique_id=17263361]
+script = ExtResource("1_testio")
+
+[node name="Z80" type="Z80Node" parent="." unique_id=1057573831]
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=215425444]
+
+[node name="Root" type="MarginContainer" parent="UI" unique_id=100000001]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VMain" type="VBoxContainer" parent="UI/Root" unique_id=100000002]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UI/Root/VMain" unique_id=100000003]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Z80 Debugger — MSX"
+horizontal_alignment = 1
+
+[node name="HControls" type="HBoxContainer" parent="UI/Root/VMain" unique_id=100000004]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnRun" type="Button" parent="UI/Root/VMain/HControls" unique_id=100000005]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "▶ Iniciar (50Hz)"
+
+[node name="BtnStep" type="Button" parent="UI/Root/VMain/HControls" unique_id=100000006]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "⏭ Step"
+
+[node name="BtnStepOver" type="Button" parent="UI/Root/VMain/HControls" unique_id=100000040]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "⏭⏭ Step Over"
+
+[node name="BtnReset" type="Button" parent="UI/Root/VMain/HControls" unique_id=100000007]
+layout_mode = 2
+size_flags_horizontal = 2
+theme_override_font_sizes/font_size = 14
+text = "↺ Reset"
+
+[node name="ChkPC" type="CheckBox" parent="UI/Root/VMain/HControls" unique_id=100000008]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "PC en vivo"
+
+[node name="HSep1" type="HSeparator" parent="UI/Root/VMain" unique_id=100000009]
+layout_mode = 2
+
+[node name="HContent" type="HBoxContainer" parent="UI/Root/VMain" unique_id=100000010]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="PanelRegs" type="PanelContainer" parent="UI/Root/VMain/HContent" unique_id=100000011]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+
+[node name="MarginRegs" type="MarginContainer" parent="UI/Root/VMain/HContent/PanelRegs" unique_id=100000012]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VRegs" type="VBoxContainer" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs" unique_id=100000013]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblRegsTitle" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000014]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "── REGISTROS ──"
+horizontal_alignment = 1
+
+[node name="LblAF" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000015]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "AF: ----  AF': ----"
+
+[node name="LblBC" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000016]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "BC: ----  BC': ----"
+
+[node name="LblDE" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000017]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "DE: ----  DE': ----"
+
+[node name="LblHL" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000018]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "HL: ----  HL': ----"
+
+[node name="LblIX" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000019]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "IX: ----  IY: ----"
+
+[node name="LblSP" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000020]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SP: ----  PC: ----"
+
+[node name="LblIR" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000021]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "I: --  R: --  IM: -"
+
+[node name="LblIFF" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000022]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "IFF1: -  IFF2: -"
+
+[node name="LblFlags" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000023]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "F: S Z - H - PV N C"
+
+[node name="HSepRegs" type="HSeparator" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000024]
+layout_mode = 2
+
+[node name="LblVDPTitle" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000025]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "── VDP ──"
+horizontal_alignment = 1
+
+[node name="LblVDPAddr" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000026]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "addr: ----  latch: -"
+
+[node name="LblVDPStatus" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000027]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "status: --"
+
+[node name="LblVDPRegs" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000028]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "R0-3: -- -- -- --
+R4-7: -- -- -- --"
+
+[node name="HSepVDP" type="HSeparator" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000029]
+layout_mode = 2
+
+[node name="LblFrames" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000030]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Frames: 0"
+
+[node name="LblCycles" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000031]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Ciclos: 0"
+
+[node name="VSepRight" type="VSeparator" parent="UI/Root/VMain/HContent" unique_id=100000032]
+layout_mode = 2
+
+[node name="VRight" type="VBoxContainer" parent="UI/Root/VMain/HContent" unique_id=100000033]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="LblPrevTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000034]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Última instrucción ejecutada:"
+
+[node name="LblPrev" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000035]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "PC: ----  bytes: -- -- -- --"
+
+[node name="LblNextTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000036]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Próxima instrucción (en PC actual):"
+
+[node name="LblNext" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000037]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "PC: ----  bytes: -- -- -- --"
+
+[node name="HSep2" type="HSeparator" parent="UI/Root/VMain/HContent/VRight" unique_id=100000038]
+layout_mode = 2
+
+[node name="LblPortsTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000039]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Actividad I/O:"
+
+[node name="Log" type="RichTextLabel" parent="UI/Root/VMain/HContent/VRight" unique_id=274380507]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/line_separation = 2
+theme_override_font_sizes/normal_font_size = 12
+text = "Esperando inicio..."
+scroll_following = true

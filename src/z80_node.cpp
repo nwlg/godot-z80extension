@@ -39,14 +39,24 @@ void Z80Node::_handle_bus() {
   // I/O access
   else if (_pins & Z80_IORQ) {
     if (_pins & Z80_M1) {
-      // Interrupt acknowledge
+      // Interrupt acknowledge — el Z80 reconoce la IRQ pero /INT sigue activo
+      // hasta que el periférico (VDP) lo suelte (via clear_int() desde GDScript)
       Z80_SET_DATA(_pins, _int_data);
     } else {
       const uint16_t port = Z80_GET_ADDR(_pins) & 0xFF;
       if (_pins & Z80_RD) {
-        Z80_SET_DATA(_pins, _ports_in[port]);
+        if (_port_in_callback.is_valid()) {
+          Variant ret = _port_in_callback.call(port);
+          Z80_SET_DATA(_pins, static_cast<uint8_t>((int)ret));
+        } else {
+          Z80_SET_DATA(_pins, _ports_in[port]);
+        }
       } else if (_pins & Z80_WR) {
-        _ports_out[port] = Z80_GET_DATA(_pins);
+        uint8_t data = Z80_GET_DATA(_pins);
+        _ports_out[port] = data;
+        if (_port_out_callback.is_valid()) {
+          _port_out_callback.call(port, data);
+        }
       }
     }
   }
@@ -58,7 +68,6 @@ void Z80Node::_handle_bus() {
   }
   if (_int_pending) {
     _pins |= Z80_INT;
-    _int_pending = false;
   }
 }
 
@@ -107,14 +116,48 @@ int Z80Node::execute_cycles(int n) {
     _pins = z80_tick(&_cpu, _pins);
     _handle_bus();
     cycles_done++;
-
-    // Break early if in a HALT state or similar if needed?
-    // For now, simple cycle count.
   }
   return 0;
 }
 
+int Z80Node::execute_instruction() {
+  // Ejecuta T-states hasta que z80_opdone() confirma instrucción completa.
+  // Límite de seguridad: ninguna instrucción Z80 supera 23 T-states.
+  int cycles_done = 0;
+  do {
+    _pins = z80_tick(&_cpu, _pins);
+    _handle_bus();
+    cycles_done++;
+  } while (!z80_opdone(&_cpu) && cycles_done < 23);
+  return cycles_done;
+}
+
+int Z80Node::execute_until_pc(int target_pc, int max_instrs) {
+  // Ejecuta instrucciones hasta llegar a target_pc o agotar max_instrs.
+  // Usado para step-over: target_pc = PC_actual + longitud_instrucción_actual.
+  int instrs = 0;
+  while (instrs < max_instrs) {
+    // una instrucción completa
+    int safety = 0;
+    do {
+      _pins = z80_tick(&_cpu, _pins);
+      _handle_bus();
+      safety++;
+    } while (!z80_opdone(&_cpu) && safety < 23);
+    instrs++;
+    if ((int)(Z80_GET_ADDR(_pins) & 0xFFFF) == target_pc)
+      break;
+  }
+  return instrs;
+}
+
 void Z80Node::reset() { _pins = z80_reset(&_cpu); }
+
+int Z80Node::get_instr_pc() const {
+  // Después de execute_instruction() o set_pc(), los pins están en M1/T2:
+  // el bus de direcciones contiene la dirección real del opcode en curso.
+  return static_cast<int>(Z80_GET_ADDR(_pins) & 0xFFFF);
+}
 
 // ─── Interrupciones ─────────────────────────────────────────────────────────
 
@@ -124,6 +167,8 @@ void Z80Node::trigger_int(int bus_data) {
 }
 
 void Z80Node::trigger_nmi() { _nmi_pending = true; }
+
+void Z80Node::clear_int() { _int_pending = false; }
 
 // ─── Registros ───────────────────────────────────────────────────────────────
 
@@ -147,6 +192,31 @@ Dictionary Z80Node::get_registers() const {
   d["IFF2"] = (int)_cpu.iff2;
   d["IM"] = (int)_cpu.im;
   return d;
+}
+
+void Z80Node::set_registers(const Dictionary &regs) {
+  if (regs.has("AF"))  _cpu.af  = (uint16_t)(int)regs["AF"];
+  if (regs.has("BC"))  _cpu.bc  = (uint16_t)(int)regs["BC"];
+  if (regs.has("DE"))  _cpu.de  = (uint16_t)(int)regs["DE"];
+  if (regs.has("HL"))  _cpu.hl  = (uint16_t)(int)regs["HL"];
+  if (regs.has("IX"))  _cpu.ix  = (uint16_t)(int)regs["IX"];
+  if (regs.has("IY"))  _cpu.iy  = (uint16_t)(int)regs["IY"];
+  if (regs.has("SP"))  _cpu.sp  = (uint16_t)(int)regs["SP"];
+  if (regs.has("AF2")) _cpu.af2 = (uint16_t)(int)regs["AF2"];
+  if (regs.has("BC2")) _cpu.bc2 = (uint16_t)(int)regs["BC2"];
+  if (regs.has("DE2")) _cpu.de2 = (uint16_t)(int)regs["DE2"];
+  if (regs.has("HL2")) _cpu.hl2 = (uint16_t)(int)regs["HL2"];
+  if (regs.has("I") || regs.has("R")) {
+    uint8_t i = regs.has("I") ? (uint8_t)(int)regs["I"] : (uint8_t)(_cpu.ir >> 8);
+    uint8_t r = regs.has("R") ? (uint8_t)(int)regs["R"] : (uint8_t)(_cpu.ir & 0xFF);
+    _cpu.ir = ((uint16_t)i << 8) | r;
+  }
+  if (regs.has("IFF1")) _cpu.iff1 = (uint8_t)(int)regs["IFF1"];
+  if (regs.has("IFF2")) _cpu.iff2 = (uint8_t)(int)regs["IFF2"];
+  if (regs.has("IM"))   _cpu.im   = (uint8_t)(int)regs["IM"];
+  // PC se aplica al final via prefetch para actualizar los pins correctamente
+  if (regs.has("PC"))
+    _pins = z80_prefetch(&_cpu, (uint16_t)(int)regs["PC"]);
 }
 
 void Z80Node::set_pc(int addr) {
@@ -181,9 +251,23 @@ PackedByteArray Z80Node::get_ports_in() const {
   return out;
 }
 
+// ─── Callbacks ───────────────────────────────────────────────────────────────
+
+void Z80Node::set_port_in_callback(const Callable &cb) {
+  _port_in_callback = cb;
+}
+
+void Z80Node::set_port_out_callback(const Callable &cb) {
+  _port_out_callback = cb;
+}
+
 // ─── Bind methods ────────────────────────────────────────────────────────────
 
 void Z80Node::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("set_port_in_callback", "callback"),
+                       &Z80Node::set_port_in_callback);
+  ClassDB::bind_method(D_METHOD("set_port_out_callback", "callback"),
+                       &Z80Node::set_port_out_callback);
   ClassDB::bind_method(D_METHOD("get_memory"), &Z80Node::get_memory);
   ClassDB::bind_method(D_METHOD("set_memory", "data"), &Z80Node::set_memory);
   ClassDB::bind_method(D_METHOD("mem_read", "addr"), &Z80Node::mem_read);
@@ -194,13 +278,20 @@ void Z80Node::_bind_methods() {
 
   ClassDB::bind_method(D_METHOD("execute_cycles", "n"),
                        &Z80Node::execute_cycles);
+  ClassDB::bind_method(D_METHOD("execute_instruction"),
+                       &Z80Node::execute_instruction);
+  ClassDB::bind_method(D_METHOD("execute_until_pc", "target_pc", "max_instrs"),
+                       &Z80Node::execute_until_pc);
+  ClassDB::bind_method(D_METHOD("get_instr_pc"), &Z80Node::get_instr_pc);
   ClassDB::bind_method(D_METHOD("reset"), &Z80Node::reset);
 
   ClassDB::bind_method(D_METHOD("trigger_int", "bus_data"),
                        &Z80Node::trigger_int);
   ClassDB::bind_method(D_METHOD("trigger_nmi"), &Z80Node::trigger_nmi);
+  ClassDB::bind_method(D_METHOD("clear_int"), &Z80Node::clear_int);
 
   ClassDB::bind_method(D_METHOD("get_registers"), &Z80Node::get_registers);
+  ClassDB::bind_method(D_METHOD("set_registers", "regs"), &Z80Node::set_registers);
   ClassDB::bind_method(D_METHOD("set_pc", "addr"), &Z80Node::set_pc);
 
   ClassDB::bind_method(D_METHOD("set_port_in", "port", "value"),

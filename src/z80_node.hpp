@@ -1,11 +1,14 @@
 #pragma once
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/variant.hpp>
 
 // z80.h from floooh/chips — tick-based, single-header C
-// CHIPS_IMPL must be defined in exactly ONE .cpp file before including this header.
+// CHIPS_IMPL must be defined in exactly ONE .cpp file before including this
+// header.
 extern "C" {
 #include "../thirdparty/chips/z80.h"
 }
@@ -42,14 +45,21 @@ public:
   /// Ejecuta n ciclos T. Devuelve sobra (aprox — el loop para en instrucción
   /// completa).
   int execute_cycles(int n);
+  int execute_instruction();                              // una instrucción
+  int execute_until_pc(int target_pc, int max_instrs);   // step over
   void reset();
+  // Devuelve el address real de la instrucción en curso (dirección en el bus
+  // durante M1/T2). Válido antes Y después de execute_instruction().
+  int get_instr_pc() const;
 
   // ── Interrupciones ──────────────────────────────────────────────────────
   void trigger_int(int bus_data); // MSX VBI: bus_data = 0xFF
   void trigger_nmi();
+  void clear_int(); // Desactiva /INT (equivale a que el VDP suelte la línea)
 
   // ── Registros (debug) ───────────────────────────────────────────────────
   Dictionary get_registers() const;
+  void set_registers(const Dictionary &regs);
   void set_pc(int addr);
 
   // ── Puertos I/O ─────────────────────────────────────────────────────────
@@ -58,10 +68,16 @@ public:
   PackedByteArray get_ports_out() const;
   PackedByteArray get_ports_in() const;
 
+  // ── Callbacks ───────────────────────────────────────────────────────────
+  void set_port_in_callback(const Callable &cb);
+  void set_port_out_callback(const Callable &cb);
+
 protected:
   static void _bind_methods();
 
 private:
+  Callable _port_in_callback;
+  Callable _port_out_callback;
   z80_t _cpu;
   uint64_t _pins; // current pin state (returned by z80_tick / z80_init)
 

@@ -93,6 +93,20 @@
 				Forcibly sets the Program Counter ([code]PC[/code]) in the microprocessor to the 16-bit memory address dictated by [param addr]. If your ROM starts in a memory segment other than Zero, it is necessary to use this instruction to start or resume the thread.
 			</description>
 		</method>
+		<method name="set_port_in_callback">
+			<return type="void" />
+			<param index="0" name="callback" type="Callable" />
+			<description>
+				Connects a Callable function that will dynamically intercept all [code]IN[/code] queries from the Z80. The function must accept an integer ([param port]) and return an integer (from 0 to 255).
+			</description>
+		</method>
+		<method name="set_port_out_callback">
+			<return type="void" />
+			<param index="0" name="callback" type="Callable" />
+			<description>
+				Connects a Callable function that will dynamically intercept all [code]OUT[/code] pushes from the Z80. The function must accept two integers ([param port] and [param value]).
+			</description>
+		</method>
 		<method name="set_port_in">
 			<return type="void" />
 			<param index="0" name="port" type="int" />
