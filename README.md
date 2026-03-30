@@ -36,7 +36,8 @@ Requires CMake 3.22+, GCC/Clang with C++17, and the `thirdparty/godot-cpp` submo
 
 | Method | Description |
 |--------|-------------|
-| `execute_cycles(n) -> int` | Runs ~n T-states (may slightly exceed n to avoid breaking mid-instruction) |
+| `execute_cycles(n) -> int` | Runs ~n T-states. Returns the actual number of T-states executed. |
+| `execute_cycles_with_breakpoints(n, bps) -> int` | Runs ~n T-states but stops immediately if PC hits a breakpoint. Returns -1 on hit. |
 | `execute_instruction() -> int` | Executes exactly one complete instruction; returns T-states consumed |
 | `execute_until_pc(target_pc, max_instrs) -> int` | Runs until PC reaches `target_pc` — use for step-over |
 | `reset()` | Hardware reset of the CPU (RAM is preserved) |
@@ -122,6 +123,7 @@ var r: Dictionary = Z80Dasm.disasm(rd, pc)
 extends Node2D
 
 @onready var cpu = $Z80
+var breakpoints: PackedInt32Array = []
 
 func _ready():
     # Load MSX ROM at 0x4000
@@ -141,7 +143,11 @@ func _ready():
 func _physics_process(_delta):    # 50 Hz
     vdp_status |= 0x80            # set vsync flag
     cpu.trigger_int(0xFF)
-    cpu.execute_cycles(71591)     # 3.58 MHz / 50 Hz
+    
+    # Execute frame cycles with breakpoint awareness
+    var n = cpu.execute_cycles_with_breakpoints(71591, breakpoints)
+    if n == -1:
+        print("Breakpoint hit at: %04X" % cpu.get_instr_pc())
 
 func _on_port_in(port: int) -> int:
     if port == 0x99:
