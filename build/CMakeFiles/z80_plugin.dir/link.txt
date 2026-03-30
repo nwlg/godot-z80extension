@@ -1,1 +1,0 @@
-/usr/bin/c++ -fPIC -O3 -DNDEBUG -s -shared -Wl,-soname,libz80_plugin.so -o /home/bitvision/GODOT/z80-plugin/bin/libz80_plugin.so CMakeFiles/z80_plugin.dir/src/register_types.cpp.o CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o CMakeFiles/z80_plugin.dir/src/doc_data.cpp.o  bin/libgodot-cpp.linux.template_debug.x86_64.a 

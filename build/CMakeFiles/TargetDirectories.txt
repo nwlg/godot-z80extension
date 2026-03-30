@@ -1,7 +1,0 @@
-/home/bitvision/GODOT/z80-plugin/build/CMakeFiles/z80_plugin.dir
-/home/bitvision/GODOT/z80-plugin/build/CMakeFiles/edit_cache.dir
-/home/bitvision/GODOT/z80-plugin/build/CMakeFiles/rebuild_cache.dir
-/home/bitvision/GODOT/z80-plugin/build/godot-cpp/CMakeFiles/generate_bindings.dir
-/home/bitvision/GODOT/z80-plugin/build/godot-cpp/CMakeFiles/godot-cpp.dir
-/home/bitvision/GODOT/z80-plugin/build/godot-cpp/CMakeFiles/edit_cache.dir
-/home/bitvision/GODOT/z80-plugin/build/godot-cpp/CMakeFiles/rebuild_cache.dir
