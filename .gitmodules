@@ -1,0 +1,8 @@
+[submodule "thirdparty/godot-cpp"]
+    path = thirdparty/godot-cpp
+    url = https://github.com/godotengine/godot-cpp.git
+    # Opcional: para mayor estabilidad puedes fijar una rama o tag
+    # branch = master
+
+
+
