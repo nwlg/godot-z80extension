@@ -27,9 +27,17 @@ sudo pacman -S base-devel cmake python
 
 ### Cloning the Repository
 Since this project uses submodules (for `godot-cpp` and `chips`), you must clone it recursively:
+
+**HTTPS:**
 ```bash
 git clone --recursive https://gitlab.com/dihalt/godot-z80extension.git
 ```
+
+**SSH:**
+```bash
+git clone --recursive git@gitlab.com:dihalt/godot-z80extension.git
+```
+
 *If you already cloned it without submodules, run:*
 ```bash
 git submodule update --init --recursive
