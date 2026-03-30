@@ -2,15 +2,45 @@
 
 A GDExtension plugin that exposes a complete, cycle-accurate Z80 CPU emulator (based on [floooh/chips](https://github.com/floooh/chips)) to GDScript via the `Z80Node` class.
 
-## Building
+## Prerequisites
+This plugin is developed and tested on Linux (Ubuntu/Debian-based distributions).
 
+### Essential Tools
+You need a C++17 compiler (GCC/Clang), CMake 3.22+, and Python 3.
+
+**Ubuntu / Debian / Mint:**
+```bash
+sudo apt update
+sudo apt install build-essential cmake python3
+```
+
+**Fedora:**
+```bash
+sudo dnf groupinstall "Development Tools"
+sudo dnf install cmake python3
+```
+
+**Arch Linux:**
+```bash
+sudo pacman -S base-devel cmake python
+```
+
+### Cloning the Repository
+Since this project uses submodules (for `godot-cpp` and `chips`), you must clone it recursively:
+```bash
+git clone --recursive https://gitlab.com/dihalt/godot-z80extension.git
+```
+*If you already cloned it without submodules, run:*
+```bash
+git submodule update --init --recursive
+```
+
+## Building
 ```bash
 cmake -B build
 cmake --build build
 # → bin/libz80_plugin.so
 ```
-
-Requires CMake 3.22+, GCC/Clang with C++17, and the `thirdparty/godot-cpp` submodule initialized.
 
 ## Adding to a Scene
 
