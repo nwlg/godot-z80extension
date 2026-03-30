@@ -60,10 +60,7 @@ size_flags_horizontal = 2
 theme_override_font_sizes/font_size = 14
 text = "↺ Reset"
 
-[node name="ChkPC" type="CheckBox" parent="UI/Root/VMain/HControls" unique_id=100000008]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "PC en vivo"
+
 
 [node name="HSep1" type="HSeparator" parent="UI/Root/VMain" unique_id=100000009]
 layout_mode = 2
@@ -176,6 +173,34 @@ text = "Frames: 0"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Ciclos: 0"
+
+[node name="HSepBP" type="HSeparator" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000100]
+layout_mode = 2
+
+[node name="LblBPTitle" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000101]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "── BREAKPOINTS ──"
+horizontal_alignment = 1
+
+[node name="HBPInput" type="HBoxContainer" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000102]
+layout_mode = 2
+
+[node name="TxtBP" type="LineEdit" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/HBPInput" unique_id=100000103]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Hex (4122)"
+alignment = 1
+max_length = 4
+
+[node name="BtnAddBP" type="Button" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/HBPInput" unique_id=100000104]
+layout_mode = 2
+text = "+"
+
+[node name="ListBP" type="ItemList" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000105]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
 
 [node name="VSepRight" type="VSeparator" parent="UI/Root/VMain/HContent" unique_id=100000032]
 layout_mode = 2

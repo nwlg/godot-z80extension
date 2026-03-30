@@ -4,6 +4,7 @@
 #include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/variant.hpp>
 
 // z80.h from floooh/chips — tick-based, single-header C
@@ -33,36 +34,38 @@ public:
   Z80Node();
   ~Z80Node();
 
-  // ── Memoria ─────────────────────────────────────────────────────────────
+  // ── Memory ──────────────────────────────────────────────────────────────
   PackedByteArray get_memory() const;
   void set_memory(const PackedByteArray &data);
   int mem_read(int addr) const;
   void mem_write(int addr, int val);
-  /// Carga data en _ram a partir de base_addr
+  /// Loads data into _ram starting from base_addr
   void load_binary(const PackedByteArray &data, int base_addr);
 
-  // ── Ejecución ───────────────────────────────────────────────────────────
-  /// Ejecuta n ciclos T. Devuelve sobra (aprox — el loop para en instrucción
-  /// completa).
+  // ── Execution ───────────────────────────────────────────────────────────
+  /// Executes n T-states. Returns actual cycles done (the loop stops at end
+  /// of instruction).
   int execute_cycles(int n);
-  int execute_instruction();                              // una instrucción
-  int execute_until_pc(int target_pc, int max_instrs);   // step over
+  int execute_cycles_with_breakpoints(int n,
+                                      const PackedInt32Array &breakpoints);
+  int execute_instruction();                           // single instruction
+  int execute_until_pc(int target_pc, int max_instrs); // step over
   void reset();
-  // Devuelve el address real de la instrucción en curso (dirección en el bus
-  // durante M1/T2). Válido antes Y después de execute_instruction().
+  // Returns the real address of the instruction in progress (address on the bus
+  // during M1/T2). Valid before AND after execute_instruction().
   int get_instr_pc() const;
 
-  // ── Interrupciones ──────────────────────────────────────────────────────
+  // ── Interrupts ──────────────────────────────────────────────────────────
   void trigger_int(int bus_data); // MSX VBI: bus_data = 0xFF
   void trigger_nmi();
-  void clear_int(); // Desactiva /INT (equivale a que el VDP suelte la línea)
+  void clear_int(); // Deactivates /INT (VDP releases the signal)
 
-  // ── Registros (debug) ───────────────────────────────────────────────────
+  // ── Registers (debug) ───────────────────────────────────────────────────
   Dictionary get_registers() const;
   void set_registers(const Dictionary &regs);
   void set_pc(int addr);
 
-  // ── Puertos I/O ─────────────────────────────────────────────────────────
+  // ── I/O Ports ───────────────────────────────────────────────────────────
   void set_port_in(int port, int value);
   int get_port_out(int port) const;
   PackedByteArray get_ports_out() const;

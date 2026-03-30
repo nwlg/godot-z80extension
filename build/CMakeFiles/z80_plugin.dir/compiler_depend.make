@@ -436,6 +436,7 @@ CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o: /home/bitvision/GODOT/z80-plugin/s
   /usr/include/c++/13/compare \
   /usr/include/c++/13/cstddef \
   /usr/include/c++/13/cstdint \
+  /usr/include/c++/13/cstdio \
   /usr/include/c++/13/cstring \
   /usr/include/c++/13/ctime \
   /usr/include/c++/13/debug/assertions.h \
@@ -478,6 +479,7 @@ CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o: /home/bitvision/GODOT/z80-plugin/s
   /usr/include/sched.h \
   /usr/include/stdc-predef.h \
   /usr/include/stdint.h \
+  /usr/include/stdio.h \
   /usr/include/stdlib.h \
   /usr/include/string.h \
   /usr/include/strings.h \
@@ -516,6 +518,10 @@ CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o: /home/bitvision/GODOT/z80-plugin/s
   /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
   /usr/include/x86_64-linux-gnu/bits/stdint-least.h \
   /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
+  /usr/include/x86_64-linux-gnu/bits/stdio.h \
+  /usr/include/x86_64-linux-gnu/bits/stdio2-decl.h \
+  /usr/include/x86_64-linux-gnu/bits/stdio2.h \
+  /usr/include/x86_64-linux-gnu/bits/stdio_lim.h \
   /usr/include/x86_64-linux-gnu/bits/stdlib-bsearch.h \
   /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
   /usr/include/x86_64-linux-gnu/bits/stdlib.h \
@@ -529,13 +535,20 @@ CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o: /home/bitvision/GODOT/z80-plugin/s
   /usr/include/x86_64-linux-gnu/bits/timesize.h \
   /usr/include/x86_64-linux-gnu/bits/timex.h \
   /usr/include/x86_64-linux-gnu/bits/types.h \
+  /usr/include/x86_64-linux-gnu/bits/types/FILE.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__FILE.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/clock_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/error_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/locale_t.h \
   /usr/include/x86_64-linux-gnu/bits/types/sigset_t.h \
+  /usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h \
   /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h \
   /usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h \
   /usr/include/x86_64-linux-gnu/bits/types/struct_sched_param.h \
@@ -566,11 +579,26 @@ CMakeFiles/z80_plugin.dir/src/z80_node.cpp.o: /home/bitvision/GODOT/z80-plugin/s
   /usr/include/x86_64-linux-gnu/sys/single_threaded.h \
   /usr/include/x86_64-linux-gnu/sys/types.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/limits.h \
+  /usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stdbool.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/syslimits.h
 
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/FILE.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:
+
+/usr/include/c++/13/cstdio:
 
 /home/bitvision/GODOT/z80-plugin/src/z80_node.cpp:
 
@@ -664,6 +692,8 @@ godot-cpp/gen/include/godot_cpp/variant/packed_vector4_array.hpp:
 
 /usr/include/c++/13/cstring:
 
+/usr/include/x86_64-linux-gnu/bits/stdio.h:
+
 /home/bitvision/GODOT/z80-plugin/thirdparty/godot-cpp/include/godot_cpp/core/error_macros.hpp:
 
 /usr/lib/gcc/x86_64-linux-gnu/13/include/limits.h:
@@ -675,6 +705,8 @@ godot-cpp/gen/include/godot_cpp/variant/packed_vector4_array.hpp:
 /home/bitvision/GODOT/z80-plugin/thirdparty/godot-cpp/include/godot_cpp/core/memory.hpp:
 
 /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdio2-decl.h:
 
 /usr/include/c++/13/bits/ptr_traits.h:
 
@@ -703,6 +735,8 @@ godot-cpp/gen/include/godot_cpp/variant/packed_vector4_array.hpp:
 godot-cpp/gen/include/godot_cpp/classes/class_db_singleton.hpp:
 
 godot-cpp/gen/include/godot_cpp/classes/global_constants_binds.hpp:
+
+/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h:
 
 godot-cpp/gen/include/godot_cpp/variant/variant_size.hpp:
 
@@ -830,6 +864,8 @@ godot-cpp/gen/include/godot_cpp/classes/ref_counted.hpp:
 
 /usr/include/c++/13/bits/exception_defines.h:
 
+/usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
+
 /usr/include/math.h:
 
 godot-cpp/gen/include/godot_cpp/variant/builtin_binds.hpp:
@@ -845,6 +881,8 @@ godot-cpp/gen/include/godot_cpp/variant/callable.hpp:
 /usr/include/x86_64-linux-gnu/bits/floatn.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
 
 /home/bitvision/GODOT/z80-plugin/thirdparty/godot-cpp/include/godot_cpp/templates/span.hpp:
 
@@ -933,6 +971,8 @@ godot-cpp/gen/include/godot_cpp/core/version.hpp:
 /usr/include/x86_64-linux-gnu/bits/mathcalls-narrow.h:
 
 /usr/include/c++/13/bits/stl_algobase.h:
+
+/usr/include/stdio.h:
 
 /usr/lib/gcc/x86_64-linux-gnu/13/include/stdbool.h:
 
@@ -1061,6 +1101,8 @@ godot-cpp/gen/include/godot_cpp/variant/node_path.hpp:
 /usr/include/x86_64-linux-gnu/bits/fp-logb.h:
 
 /usr/include/x86_64-linux-gnu/bits/iscanonical.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
 
 godot-cpp/gen/include/godot_cpp/variant/packed_int32_array.hpp:
 

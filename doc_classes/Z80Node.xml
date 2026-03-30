@@ -78,8 +78,16 @@
 			<return type="int" />
 			<param index="0" name="n" type="int" />
 			<description>
-				Runs the CPU for [param n] T-states. Because the Z80 never breaks mid-instruction, the actual number of cycles executed may slightly exceed [param n]. Returns 0 (remainder handling is left to the caller).
+				Runs the CPU for [param n] T-states. Because the Z80 never breaks mid-instruction, the actual number of cycles executed may slightly exceed [param n]. Returns the actual number of T-states executed.
 				[br][br]For a 3.58 MHz MSX running at 50 Hz, pass [code]71591[/code].
+			</description>
+		</method>
+		<method name="execute_cycles_with_breakpoints">
+			<return type="int" />
+			<param index="0" name="n" type="int" />
+			<param index="1" name="breakpoints" type="PackedInt32Array" />
+			<description>
+				Runs the CPU for up to [param n] T-states. Monitors M1/RD cycles. If [method get_instr_pc] matches any address in [param breakpoints], execution stops immediately and the method returns [code]-1[/code]. Otherwise, it returns the total number of T-states executed.
 			</description>
 		</method>
 		<method name="execute_instruction">

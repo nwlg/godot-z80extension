@@ -1,15 +1,14 @@
 extends Node2D
 
-# ── Nodos UI ──────────────────────────────────────────────────────────────────
+# ── UI Nodes ──────────────────────────────────────────────────────────────────
 @onready var cpu          = $Z80
 @onready var btn_run: Button      = $UI/Root/VMain/HControls/BtnRun
 @onready var btn_step: Button     = $UI/Root/VMain/HControls/BtnStep
 @onready var btn_step_over: Button = $UI/Root/VMain/HControls/BtnStepOver
 @onready var btn_reset: Button    = $UI/Root/VMain/HControls/BtnReset
-@onready var chk_pc: CheckBox  = $UI/Root/VMain/HControls/ChkPC
 @onready var log_label         = $UI/Root/VMain/HContent/VRight/Log
 
-# Registros
+# Registers
 @onready var lbl_af: Label     = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblAF
 @onready var lbl_bc: Label     = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblBC
 @onready var lbl_de: Label     = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblDE
@@ -19,6 +18,12 @@ extends Node2D
 @onready var lbl_ir: Label     = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblIR
 @onready var lbl_iff: Label    = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblIFF
 @onready var lbl_flags: Label  = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblFlags
+
+# Breakpoints UI
+@onready var txt_bp: LineEdit    = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/HBPInput/TxtBP
+@onready var btn_add_bp: Button  = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/HBPInput/BtnAddBP
+@onready var list_bp: ItemList   = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/ListBP
+
 # VDP
 @onready var lbl_vdp_addr: Label   = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblVDPAddr
 @onready var lbl_vdp_status: Label = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblVDPStatus
@@ -26,11 +31,11 @@ extends Node2D
 # Stats
 @onready var lbl_frames: Label = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblFrames
 @onready var lbl_cycles: Label = $UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs/LblCycles
-# Instrucciones
+# Instructions
 @onready var lbl_prev: Label = $UI/Root/VMain/HContent/VRight/LblPrev
 @onready var lbl_next: Label = $UI/Root/VMain/HContent/VRight/LblNext
 
-# ── Estado emulación ──────────────────────────────────────────────────────────
+# ── Emulation State ───────────────────────────────────────────────────────────
 enum Mode { STOPPED, RUNNING, PAUSED }
 var mode: Mode = Mode.PAUSED
 
@@ -38,7 +43,8 @@ var port_out_states := {}
 var port_in_states  := {}
 var frame_counter   := 0
 var total_cycles    := 0
-var _prev_pc        := 0   # PC antes de la última instrucción ejecutada
+var _prev_pc        := 0   # PC before the last executed instruction
+var breakpoints: PackedInt32Array = []  # List of addresses (ints)
 
 # ── VDP TMS9918A ──────────────────────────────────────────────────────────────
 const VRAM_SIZE := 16384
@@ -121,11 +127,11 @@ func _ready() -> void:
 		var f := FileAccess.open(path, FileAccess.READ)
 		var data := f.get_buffer(f.get_length())
 		cpu.load_binary(data, 0)
-		_log("ROM cargada: %d bytes" % data.size())
+		_log("ROM loaded: %d bytes" % data.size())
 	else:
-		_log("ADVERTENCIA: no se encontró %s" % path)
+		_log("WARNING: %s not found" % path)
 
-	# Estado inicial del MSX en 0x4122 (capturado desde OpenMSX)
+	# Initial MSX state at 0x4122 (captured from OpenMSX)
 	cpu.set_registers({
 		"AF":  0x0124, "AF2": 0x3420,
 		"BC":  0x0001, "BC2": 0x04F3,
@@ -138,15 +144,18 @@ func _ready() -> void:
 		"IM":  1,
 		"PC":  0x4122,
 	})
-	_log("Registros inicializados (estado MSX OpenMSX)")
+	_log("Registers initialized (MSX OpenMSX state)")
 
 	btn_run.pressed.connect(_on_btn_run)
 	btn_step.pressed.connect(_on_btn_step)
 	btn_step_over.pressed.connect(_on_btn_step_over)
 	btn_reset.pressed.connect(_on_btn_reset)
+	
+	btn_add_bp.pressed.connect(_on_btn_add_bp)
+	list_bp.item_clicked.connect(_on_list_bp_item_clicked)
 
-	# Arranca pausado: Step y StepOver disponibles desde el primer momento
-	btn_run.text           = "▶ Continuar"
+	# Starts paused: Step and StepOver available from the beginning
+	btn_run.text           = "▶ Continue"
 	btn_step.disabled      = false
 	btn_step_over.disabled = false
 
@@ -156,16 +165,16 @@ func _on_btn_run() -> void:
 	match mode:
 		Mode.STOPPED, Mode.PAUSED:
 			mode = Mode.RUNNING
-			btn_run.text           = "⏸ Pausar"
+			btn_run.text           = "⏸ Pause"
 			btn_step.disabled      = true
 			btn_step_over.disabled = true
-			_log("--- EJECUTANDO ---")
+			_log("--- RUNNING ---")
 		Mode.RUNNING:
 			mode = Mode.PAUSED
-			btn_run.text           = "▶ Continuar"
+			btn_run.text           = "▶ Continue"
 			btn_step.disabled      = false
 			btn_step_over.disabled = false
-			_log("--- PAUSADO ---")
+			_log("--- PAUSED ---")
 
 func _on_btn_step() -> void:
 	if mode == Mode.RUNNING:
@@ -181,7 +190,7 @@ func _on_btn_step_over() -> void:
 
 func _on_btn_reset() -> void:
 	mode = Mode.PAUSED
-	btn_run.text           = "▶ Continuar"
+	btn_run.text           = "▶ Continue"
 	btn_step.disabled      = false
 	btn_step_over.disabled = false
 	cpu.reset()
@@ -210,37 +219,75 @@ func _physics_process(_delta) -> void:
 	if mode != Mode.RUNNING:
 		return
 
-	_prev_pc = cpu.get_registers()["PC"]
-	vdp_status |= 0x80
+	_prev_pc = cpu.get_instr_pc()
+	vdp_status |= 0x9F # 0x80
 	cpu.trigger_int(0xFF)
-	cpu.execute_cycles(71591)
-
+	
+	# We call the new C++ function that checks breakpoints instruction-by-instruction
+	var n: int = cpu.execute_cycles_with_breakpoints(71591, breakpoints)
+	
+	if n == -1:
+		# A breakpoint was reached exactly before executing the instruction
+		_on_breakpoint_hit(cpu.get_instr_pc())
+		return
+		
 	frame_counter += 1
-	total_cycles  += 71591
+	total_cycles  += n
+	_refresh_ui()
+
+func _on_breakpoint_hit(addr: int) -> void:
+	mode = Mode.PAUSED
+	btn_run.text           = "▶ Continue"
+	btn_step.disabled      = false
+	btn_step_over.disabled = false
+	_log("!!! BREAKPOINT at 0x%04X !!!" % addr)
 	_refresh_ui()
 
 func _exec_step() -> void:
-	# _prev_pc = PC actual antes de ejecutar (lo que muestra "próxima instrucción")
+	# _prev_pc = current PC before execution (what "next instruction" shows)
 	_prev_pc = cpu.get_instr_pc()
 	var n: int = cpu.execute_instruction()
 	total_cycles += n
 	_refresh_ui()
 
 func _exec_step_over() -> void:
-	# Determina la longitud de la instrucción actual para calcular target_pc.
-	# Para CALL, LDIR, DJNZ etc. el target es la instrucción siguiente en memoria.
+	# Determines the length of the current instruction to calculate target_pc.
+	# For CALL, LDIR, DJNZ etc. the target is the instruction following in memory.
 	var cur_pc: int = cpu.get_instr_pc()
 	var rd := func(a): return cpu.mem_read(a)
 	var info: Dictionary = Z80Dasm.disasm(rd, cur_pc)
 	var target_pc: int = (cur_pc + info["length"]) & 0xFFFF
 
 	_prev_pc = cur_pc
-	# Límite de 100000 instrucciones para no colgar Godot en bucles infinitos
+	# 100000 instruction limit to not hang Godot in infinite loops
 	var n: int = cpu.execute_until_pc(target_pc, 100000)
 	total_cycles += n
 	_refresh_ui()
 
-# ── Callbacks I/O ─────────────────────────────────────────────────────────────
+# ── Breakpoints ───────────────────────────────────────────────────────────────
+
+func _on_btn_add_bp() -> void:
+	var text := txt_bp.text.strip_edges()
+	if text.is_empty(): return
+	
+	var addr: int = text.hex_to_int()
+	if not addr in breakpoints:
+		breakpoints.append(addr)
+		breakpoints.sort()
+		_update_breakpoints_list()
+	txt_bp.clear()
+
+func _on_list_bp_item_clicked(index: int, _at_position: Vector2, mouse_button_index: int) -> void:
+	if mouse_button_index == MOUSE_BUTTON_LEFT:
+		breakpoints.remove_at(index)
+		_update_breakpoints_list()
+
+func _update_breakpoints_list() -> void:
+	list_bp.clear()
+	for bp in breakpoints:
+		list_bp.add_item("0x%04X" % bp)
+
+# ── I/O Callbacks ─────────────────────────────────────────────────────────────
 
 func _on_port_in(port: int) -> int:
 	var value: int
@@ -261,10 +308,10 @@ func _on_port_out(port: int, value: int) -> void:
 
 func _refresh_ui() -> void:
 	var regs: Dictionary = cpu.get_registers()
-	var pc: int          = regs["PC"]
+	var pc: int          = cpu.get_instr_pc() # Real PC (current instruction on the bus)
 	var f: int           = regs["AF"] & 0xFF
 
-	# Registros principales
+	# Main registers
 	lbl_af.text    = "AF: %04X  AF': %04X" % [regs["AF"],  regs["AF2"]]
 	lbl_bc.text    = "BC: %04X  BC': %04X" % [regs["BC"],  regs["BC2"]]
 	lbl_de.text    = "DE: %04X  DE': %04X" % [regs["DE"],  regs["DE2"]]
@@ -274,7 +321,7 @@ func _refresh_ui() -> void:
 	lbl_ir.text    = "I: %02X  R: %02X  IM: %d" % [regs["I"], regs["R"], regs["IM"]]
 	lbl_iff.text   = "IFF1: %d  IFF2: %d" % [regs["IFF1"], regs["IFF2"]]
 
-	# Flags descompuestos (registro F)
+	# Decomposed flags (F register)
 	var fs := "F: %s %s - %s - %s %s %s" % [
 		"S" if f & 0x80 else "s",
 		"Z" if f & 0x40 else "z",
@@ -295,21 +342,17 @@ func _refresh_ui() -> void:
 
 	# Stats
 	lbl_frames.text = "Frames: %d" % frame_counter
-	lbl_cycles.text = "Ciclos: %d" % total_cycles
+	lbl_cycles.text = "Cycles: %d" % total_cycles
 
-	# PC en vivo (solo si checkbox activo y ejecutando)
-	if chk_pc.button_pressed and mode == Mode.RUNNING:
-		lbl_sp.text += "  ←"
-
-	# Última instrucción ejecutada
+	# Last executed instruction
 	lbl_prev.text = "PC: %04X  →  %s" % [_prev_pc, _dasm_at(_prev_pc)]
 
-	# Próxima instrucción — usamos get_instr_pc() que lee el bus en M1/T2,
-	# evitando el +1 que introduce _cpu.pc internamente.
+	# Next instruction — we use get_instr_pc() which reads the bus during M1/T2,
+	# avoiding the +1 internal increment of _cpu.pc.
 	var next_pc: int = cpu.get_instr_pc()
 	lbl_next.text = "PC: %04X  →  %s" % [next_pc, _dasm_at(next_pc)]
 
-	# Log de puertos
+	# Ports log
 	_update_ports_log()
 
 func _dasm_at(addr: int) -> String:
@@ -336,7 +379,7 @@ func _update_ports_log() -> void:
 		for k in keys:
 			text += "  0x%02X ← 0x%02X\n" % [k, port_in_states[k]]
 	if text.is_empty():
-		text = "(sin actividad I/O)"
+		text = "(no I/O activity)"
 	log_label.text = text
 
 func _log(text: String) -> void:
