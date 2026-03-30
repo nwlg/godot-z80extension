@@ -1,3 +1,12 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Build artifacts
+build/
+bin/libz80_plugin.so
+bin/libz80_plugin.debug
+
+# GDExtension artifacts
+thirdparty/godot-cpp/extension_api.json
+thirdparty/godot-cpp/gdextension_interface.h

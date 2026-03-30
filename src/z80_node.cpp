@@ -104,11 +104,11 @@ void Z80Node::mem_write(int addr, int val) {
 }
 
 void Z80Node::load_binary(const PackedByteArray &data, int base_addr) {
-  if (base_addr < 0 || base_addr >= RAM_SIZE)
+  if (base_addr < 0 || base_addr >= (int)sizeof(_ram))
     return;
   int len = data.size();
-  if (base_addr + len > RAM_SIZE)
-    len = RAM_SIZE - base_addr;
+  if (base_addr + len > (int)sizeof(_ram))
+    len = (int)sizeof(_ram) - base_addr;
   memcpy(_ram + base_addr, data.ptr(), len);
 }
 
