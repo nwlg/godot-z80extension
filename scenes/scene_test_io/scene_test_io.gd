@@ -165,6 +165,8 @@ func _ready() -> void:
 	vram_scrollbar.max_value = (VRAM_SIZE / VRAM_COLS) - VRAM_ROWS
 	vram_scrollbar.page = VRAM_ROWS
 	vram_scrollbar.value_changed.connect(func(v): _vram_scroll_row = int(v); _update_vram_viewer())
+	
+	vram_text.gui_input.connect(_on_vram_text_gui_input)
 
 	# Starts paused: Step and StepOver available from the beginning
 	btn_run.text           = "▶ Continue"
@@ -186,6 +188,7 @@ func _on_btn_run() -> void:
 			btn_run.text           = "▶ Continue"
 			btn_step.disabled      = false
 			btn_step_over.disabled = false
+			_refresh_ui()
 			_log("--- PAUSED ---")
 
 func _on_btn_step() -> void:
@@ -401,7 +404,7 @@ func _update_ports_log() -> void:
 func _update_vram_viewer() -> void:
 	var total_rows: int = VRAM_SIZE / VRAM_COLS
 	var end_row: int = min(_vram_scroll_row + VRAM_ROWS, total_rows)
-	var text := "[font_size=11]"
+	var text := "[font_size=20]"
 	for row in range(_vram_scroll_row, end_row):
 		var addr: int = row * VRAM_COLS
 		text += "[color=#888888]%04X[/color] "  % addr
@@ -410,6 +413,15 @@ func _update_vram_viewer() -> void:
 		text += "\n"
 	text += "[/font_size]"
 	vram_text.text = text
+
+func _on_vram_text_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			vram_scrollbar.value -= vram_scrollbar.step * 3
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			vram_scrollbar.value += vram_scrollbar.step * 3
+			get_viewport().set_input_as_handled()
 
 func _log(text: String) -> void:
 	print(text)

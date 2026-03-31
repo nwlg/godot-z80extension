@@ -1,9 +1,9 @@
 extends Node2D
 
 @onready var z80: Z80Node = $Z80
-@onready var spin_a: SpinBox = $UI/Center/Panel/Margin/VBox/HBoxA/SpinBoxA
-@onready var spin_b: SpinBox = $UI/Center/Panel/Margin/VBox/HBoxB/SpinBoxB
-@onready var label_result: Label = $UI/Center/Panel/Margin/VBox/LabelResult
+@onready var spin_a: SpinBox = $UI/Panel/Margin/VBox/HBoxA/SpinBoxA
+@onready var spin_b: SpinBox = $UI/Panel/Margin/VBox/HBoxB/SpinBoxB
+@onready var label_result: Label = $UI/Panel/Margin/VBox/LabelResult
 
 const ROM_PATH    := "res://msx/test.bin"
 const LOAD_ADDR   := 0x8000
@@ -22,7 +22,7 @@ func _ready() -> void:
 	_rom = f.get_buffer(f.get_length())
 	f.close()
 
-	$UI/Center/Panel/Margin/VBox/ButtonRun.pressed.connect(_on_run)
+	$UI/Panel/Margin/VBox/ButtonRun.pressed.connect(_on_run)
 
 func _on_run() -> void:
 	var val_a := int(spin_a.value)

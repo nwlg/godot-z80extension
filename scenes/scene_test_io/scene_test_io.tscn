@@ -38,7 +38,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
-text = "▶ Iniciar (50Hz)"
+text = "▶ Start (50Hz)"
 
 [node name="BtnStep" type="Button" parent="UI/Root/VMain/HControls" unique_id=100000006]
 layout_mode = 2
@@ -59,8 +59,6 @@ layout_mode = 2
 size_flags_horizontal = 2
 theme_override_font_sizes/font_size = 14
 text = "↺ Reset"
-
-
 
 [node name="HSep1" type="HSeparator" parent="UI/Root/VMain" unique_id=100000009]
 layout_mode = 2
@@ -93,47 +91,47 @@ horizontal_alignment = 1
 
 [node name="LblAF" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000015]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "AF: ----  AF': ----"
 
 [node name="LblBC" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000016]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "BC: ----  BC': ----"
 
 [node name="LblDE" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000017]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "DE: ----  DE': ----"
 
 [node name="LblHL" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000018]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "HL: ----  HL': ----"
 
 [node name="LblIX" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000019]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "IX: ----  IY: ----"
 
 [node name="LblSP" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000020]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "SP: ----  PC: ----"
 
 [node name="LblIR" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000021]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "I: --  R: --  IM: -"
 
 [node name="LblIFF" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000022]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "IFF1: -  IFF2: -"
 
 [node name="LblFlags" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000023]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "F: S Z - H - PV N C"
 
 [node name="HSepRegs" type="HSeparator" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000024]
@@ -147,17 +145,17 @@ horizontal_alignment = 1
 
 [node name="LblVDPAddr" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000026]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "addr: ----  latch: -"
 
 [node name="LblVDPStatus" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000027]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "status: --"
 
 [node name="LblVDPRegs" type="Label" parent="UI/Root/VMain/HContent/PanelRegs/MarginRegs/VRegs" unique_id=100000028]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 18
 text = "R0-3: -- -- -- --
 R4-7: -- -- -- --"
 
@@ -214,7 +212,7 @@ theme_override_constants/separation = 6
 [node name="LblPrevTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000034]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Última instrucción ejecutada:"
+text = "Last executed instruction:"
 
 [node name="LblPrev" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000035]
 layout_mode = 2
@@ -224,7 +222,7 @@ text = "PC: ----  bytes: -- -- -- --"
 [node name="LblNextTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000036]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Próxima instrucción (en PC actual):"
+text = "Next instruction to be executed:"
 
 [node name="LblNext" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000037]
 layout_mode = 2
@@ -237,7 +235,7 @@ layout_mode = 2
 [node name="LblPortsTitle" type="Label" parent="UI/Root/VMain/HContent/VRight" unique_id=100000039]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Actividad I/O:"
+text = "Last  I/O: activity:"
 
 [node name="Log" type="RichTextLabel" parent="UI/Root/VMain/HContent/VRight" unique_id=274380507]
 layout_mode = 2
@@ -265,14 +263,13 @@ theme_override_constants/separation = 4
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 scroll_active = false
-theme_override_font_sizes/normal_font_size = 11
 
 [node name="VRAMScrollBar" type="VScrollBar" parent="UI/Root/VMain/HContent/VRight/HVRAMScroll" unique_id=100000204]
 layout_mode = 2
 size_flags_vertical = 3
-min_value = 0.0
 max_value = 1024.0
-page = 16.0
 step = 1.0
+page = 16.0
