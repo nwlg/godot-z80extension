@@ -133,6 +133,7 @@ The project includes three main scenes to demonstrate different aspects of the Z
 - **Features**:
   - **VDP Rendering**: Full implementation of tilemaps and sprites.
   - **Sprite System**: Handles up to 32 hardware sprites (16x16) with priority (Plane 0 is top-most).
+  - **Keyboard Matrix**: Emulates PPI ports `0xA9` and `0xAA`. Supports MSX Row 8 (cursors and space bar) mapped to Godot keyboard inputs.
   - **Dynamic Scaling**: Automatically fits the 256x192 MSX resolution to the Godot window.
 
 ### TMS9918A VDP Implementation

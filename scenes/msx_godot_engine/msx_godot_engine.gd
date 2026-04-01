@@ -17,6 +17,10 @@ const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 var sprite_nodes: Array = []
 var sprite_container: Node2D
 
+# ── Keyboard Matrix (PPI) ─────────────────────────────────────────────────────
+var keyboard_matrix: PackedByteArray = PackedByteArray()
+var selected_row: int = 0
+
 var vram            := PackedByteArray()
 var vdp_addr        := 0
 var vdp_latch_stage := 0
@@ -35,6 +39,10 @@ func _vdp_init() -> void:
 	vdp_latch_first = 0
 	vdp_read_buffer = 0
 	vdp_status      = 0
+	
+	keyboard_matrix.resize(12)
+	keyboard_matrix.fill(0xFF)
+	selected_row = 0
 
 func _vdp_reset_latch() -> void:
 	vdp_latch_stage = 0
@@ -128,6 +136,7 @@ func _fit_tilemap() -> void:
 func _physics_process(_delta: float) -> void:
 	vdp_status |= 0x9F
 	cpu.trigger_int(0xFF)
+	_update_keyboard_matrix()
 	cpu.execute_cycles(71591)
 	_render_tilemap()
 	_render_sprites()
@@ -136,12 +145,14 @@ func _on_port_in(port: int) -> int:
 	match port:
 		0x98: return _vdp_data_read()
 		0x99: return _vdp_status_read()
+		0xA9: return keyboard_matrix[selected_row] if selected_row < 12 else 0xFF
 	return 0xFF
 
 func _on_port_out(port: int, value: int) -> void:
 	match port:
 		0x98: _vdp_data_write(value)
 		0x99: _vdp_ctrl_write(value)
+		0xAA: selected_row = value & 0x0F
 
 # ── Render ────────────────────────────────────────────────────────────────────
 
@@ -200,3 +211,16 @@ func _render_tilemap() -> void:
 				0,
 				Vector2i(tile_id & 0x0F, tile_id >> 4)
 			)
+
+func _update_keyboard_matrix() -> void:
+	# MSX Keyboard Matrix Row 8 (Cursors & Space)
+	# Logic: 0 = pressed, 1 = released
+	var row8: int = 0xFF
+	
+	if Input.is_key_pressed(KEY_SPACE): row8 &= ~(1 << 0)
+	if Input.is_key_pressed(KEY_LEFT):  row8 &= ~(1 << 4)
+	if Input.is_key_pressed(KEY_UP):    row8 &= ~(1 << 5)
+	if Input.is_key_pressed(KEY_DOWN):  row8 &= ~(1 << 6)
+	if Input.is_key_pressed(KEY_RIGHT): row8 &= ~(1 << 7)
+	
+	keyboard_matrix[8] = row8
