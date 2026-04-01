@@ -8,6 +8,15 @@ const VRAM_SIZE   := 16384
 const SCREEN_COLS := 32
 const SCREEN_ROWS := 24
 
+# ── Sprites ───────────────────────────────────────────────────────────────────
+const SAT_BASE     := 0x1B00   # Sprite Attribute Table en VRAM
+const SPRITE_COUNT := 32       # Máximo 32 planos MSX
+const SPRITE_SIZE  := 16       # 16x16 píxeles
+const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
+
+var sprite_nodes: Array = []
+var sprite_container: Node2D
+
 var vram            := PackedByteArray()
 var vdp_addr        := 0
 var vdp_latch_stage := 0
@@ -80,6 +89,7 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = 1
 
 	_vdp_init()
+	_init_sprites()
 
 	cpu.set_port_in_callback(Callable(self, "_on_port_in"))
 	cpu.set_port_out_callback(Callable(self, "_on_port_out"))
@@ -109,14 +119,18 @@ func _ready() -> void:
 	})
 
 func _fit_tilemap() -> void:
-	var vp := get_viewport().get_visible_rect().size
-	tilemap.scale = Vector2(vp.x / MSX_W, vp.y / MSX_H)
+	var vp    := get_viewport().get_visible_rect().size
+	var scale := Vector2(vp.x / MSX_W, vp.y / MSX_H)
+	tilemap.scale = scale
+	if sprite_container:
+		sprite_container.scale = scale
 
 func _physics_process(_delta: float) -> void:
 	vdp_status |= 0x9F
 	cpu.trigger_int(0xFF)
 	cpu.execute_cycles(71591)
 	_render_tilemap()
+	_render_sprites()
 
 func _on_port_in(port: int) -> int:
 	match port:
@@ -130,6 +144,50 @@ func _on_port_out(port: int, value: int) -> void:
 		0x99: _vdp_ctrl_write(value)
 
 # ── Render ────────────────────────────────────────────────────────────────────
+
+func _init_sprites() -> void:
+	sprite_container = Node2D.new()
+	sprite_container.z_index = 1
+	add_child(sprite_container)
+	var tex: Texture2D = load("res://msx/stepup_sprites.png")
+	for i in range(SPRITE_COUNT):
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.region_enabled = true
+		sp.region_rect = Rect2(0, 0, SPRITE_SIZE, SPRITE_SIZE)
+		sp.centered = false
+		sp.z_index = SPRITE_COUNT - i  # plano 0 encima de todos
+		sprite_container.add_child(sp)
+		sprite_nodes.append(sp)
+
+func _render_sprites() -> void:
+	for plane in range(SPRITE_COUNT):
+		var base  := SAT_BASE + plane * 4
+		var y_raw := vram[base + 0]
+		var x_pos := vram[base + 1]
+		var pat   := vram[base + 2]
+		var sp: Sprite2D = sprite_nodes[plane]
+
+		# 0xD0 = fin de lista de sprites activos
+		if y_raw == 0xD0:
+			sp.visible = false
+			continue
+
+		# TMS9918A: el sprite aparece en Y+1
+		var screen_y := (y_raw + 1) & 0xFF
+
+		var sprite_idx := pat / 4
+		var atlas_col  := sprite_idx % SPRITE_COLS
+		var atlas_row  := sprite_idx / SPRITE_COLS
+
+		sp.region_rect = Rect2(
+			atlas_col * SPRITE_SIZE,
+			atlas_row * SPRITE_SIZE,
+			SPRITE_SIZE,
+			SPRITE_SIZE
+		)
+		sp.position = Vector2(x_pos, screen_y)
+		sp.visible  = true
 
 func _render_tilemap() -> void:
 	# TMS9918A name table fija en 0x1800 (32x24 tiles)
