@@ -110,41 +110,42 @@ cmake --build build
 
 ---
 
-## Demo — main_scene
+## Project Scenes
 
-Loads `msx/test.bin` (adds two bytes in memory) at `0x8000`, writes operands to `0x9000`/`0x9001` via spinboxes, and displays the result from `0x9002`.
+The project includes three main scenes to demonstrate different aspects of the Z80 node and MSX emulation:
 
-## Demo — scene_test_io
+### 1. Basic Demo — `main_scene`
+- **Path**: `res://scenes/main_scene/main_scene.tscn`
+- **Purpose**: Minimal Z80 integration test.
+- **Logic**: Loads `msx/test.bin`, performs a simple addition using memory addresses `0x9000-0x9002`, and updates the UI with the result.
 
-Full MSX1 step debugger featuring:
+### 2. MSX Debugger — `scene_test_io`
+- **Path**: `res://scenes/scene_test_io/scene_test_io.tscn`
+- **Purpose**: Low-level debugging and VDP introspection.
+- **Features**: 
+  - Live Z80 disassembly and register state.
+  - Interactive VRAM hex viewer and VDP register status.
+  - Control flow: Run, Pause, Step, Step Over, and Breakpoints.
 
-- Continuous execution at **50 Hz** with emulated TMS9918A VDP (16 KB VRAM, ports `0x98`/`0x99`)
-- **Step** — executes exactly one instruction via `execute_instruction()`
-- **Step Over** — skips over CALL, LDIR, DJNZ etc. via `execute_until_pc()`
-- Live register panel (AF/BC/DE/HL/IX/IY/SP/PC, flags, I/R, IFF1/IFF2, IM)
-- Live VDP state (addr, latch, status, R0–R7)
-- Z80 disassembler in pure GDScript (`scripts/z80_dasm.gd`) — shows mnemonic + raw bytes for the last executed and next instruction
+### 3. MSX Engine — `msx_godot_engine`
+- **Path**: `res://scenes/msx_godot_engine/msx_godot_engine.tscn`
+- **Purpose**: Real-time game emulation (Step Up).
+- **Features**:
+  - **VDP Rendering**: Full implementation of tilemaps and sprites.
+  - **Sprite System**: Handles up to 32 hardware sprites (16x16) with priority (Plane 0 is top-most).
+  - **Dynamic Scaling**: Automatically fits the 256x192 MSX resolution to the Godot window.
 
-### TMS9918A VDP
-
-Implemented in GDScript inside `scene_test_io.gd`:
-
-- Two-byte state machine on port `0x99` writes (latch stage 0/1)
-- Read mode: address setup + immediate prefetch into read buffer
-- Write mode: address setup, `OUT (0x98)` auto-increments address
-- VDP register writes (bit 7 of second byte set)
-- Any access to `0x98` or read from `0x99` resets the latch
-- `IN A,(0x99)` clears the vsync flag (status bit 7) and releases `/INT`
+### TMS9918A VDP Implementation
+The VDP logic is implemented in GDScript (see `msx_godot_engine.gd` and `scene_test_io.gd`):
+- Two-byte state machine on port `0x99` writes (latch stage 0/1).
+- Memory-mapped access to 16 KB VRAM via port `0x98`.
+- Support for Sprite Attribute Table (SAT) and Name Table rendering.
 
 ### Z80 Disassembler (`scripts/z80_dasm.gd`)
-
 Pure GDScript class `Z80Dasm`, no external dependencies. Covers the complete Z80 instruction set:
-
-- Base opcodes (00–FF)
-- CB prefix — rotates/shifts, BIT/RES/SET
-- ED prefix — SBC/ADC HL, LD rp,(nn), LDI/LDIR/LDD/LDDR, IN/OUT (C), IM, RRD/RLD
-- DD/FD prefix — IX/IY instructions with displacement `(IX+d)`/`(IY+d)`
-- DDCB/FDCB prefix — bit operations with index
+- Base opcodes (00–FF), CB prefix, ED prefix.
+- DD/FD prefix for IX/IY instructions.
+- DDCB/FDCB prefix for bit operations with index.
 
 ```gdscript
 var rd := func(a): return cpu.mem_read(a)
