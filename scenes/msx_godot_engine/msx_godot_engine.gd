@@ -177,12 +177,21 @@ func _render_sprites() -> void:
 		var y_raw := vram[base + 0]
 		var x_pos := vram[base + 1]
 		var pat   := vram[base + 2]
+		var attr  := vram[base + 3]
 		var sp: Sprite2D = sprite_nodes[plane]
 
 		# 0xD0 = fin de lista de sprites activos
 		if y_raw == 0xD0:
 			sp.visible = false
 			continue
+
+		# Lógica de tinte para el plano 12 (especificado por el usuario)
+		if plane == 12:
+			var color_bits := attr & 0x0F
+			if color_bits != 0x0E:
+				sp.modulate = Color(1.8, 0.6, 0.6)
+			else:
+				sp.modulate = Color(1, 1, 1)
 
 		# TMS9918A: el sprite aparece en Y+1
 		var screen_y := (y_raw + 1) & 0xFF
