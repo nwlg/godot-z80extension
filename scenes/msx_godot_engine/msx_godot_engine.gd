@@ -16,6 +16,7 @@ const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 
 var sprite_nodes: Array = []
 var sprite_container: Node2D
+var last_phase_val: int = -1
 
 # ── Keyboard Matrix (PPI) ─────────────────────────────────────────────────────
 var keyboard_matrix: PackedByteArray = PackedByteArray()
@@ -98,6 +99,7 @@ func _ready() -> void:
 
 	_vdp_init()
 	_init_sprites()
+	_init_tile_shader()
 
 	cpu.set_port_in_callback(Callable(self, "_on_port_in"))
 	cpu.set_port_out_callback(Callable(self, "_on_port_out"))
@@ -138,6 +140,7 @@ func _physics_process(_delta: float) -> void:
 	cpu.trigger_int(0xFF)
 	_update_keyboard_matrix()
 	cpu.execute_cycles(71591)
+	_poll_phase_change()
 	_render_tilemap()
 	_render_sprites()
 
@@ -233,3 +236,26 @@ func _update_keyboard_matrix() -> void:
 	if Input.is_key_pressed(KEY_RIGHT): row8 &= ~(1 << 7)
 	
 	keyboard_matrix[8] = row8
+
+func _init_tile_shader() -> void:
+	var shader := load("res://scenes/msx_godot_engine/tile_tint.gdshader")
+	var mat    := ShaderMaterial.new()
+	mat.shader = shader
+	tilemap.material = mat
+
+func _poll_phase_change() -> void:
+	# Consultar RAM 0xE600 (fase - 1)
+	var current_phase := cpu.mem_read(0xE600)
+	if current_phase != last_phase_val:
+		last_phase_val = current_phase
+		
+		# Limpiar líneas 19 y 20 en VRAM (32 * 2 = 64 bytes)
+		# Tabla de nombres fija en 0x1800. Fila 19 empieza en 19 * 32 = 608 (0x260)
+		var vram_row_start := 0x1800 + 19 * 32
+		for i in range(64):
+			vram[vram_row_start + i] = 0
+			
+		# Condición: fases 2, 3, 6, 7, 10, 11... (fase % 4 >= 2)
+		var purple_enabled := (current_phase % 4) >= 2
+		if tilemap.material is ShaderMaterial:
+			tilemap.material.set_shader_parameter("purple_enabled", purple_enabled)

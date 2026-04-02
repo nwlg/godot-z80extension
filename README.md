@@ -132,7 +132,9 @@ The project includes three main scenes to demonstrate different aspects of the Z
 - **Purpose**: Real-time game emulation (Step Up).
 - **Features**:
   - **VDP Rendering**: Full implementation of tilemaps and sprites.
-  - **Sprite System**: Handles up to 32 hardware sprites (16x16) with priority (Plane 0 is top-most).
+  - **Sprite System**: Handles up to 32 hardware sprites (16x16) with priority (Plane 0 is top-most). Includes support for the VRAM color attribute (bits 3-0 of the SAT entry) and customs tints (e.g., Sprite 12 red tint on specific color codes).
+  - **Phase-Based Tinting**: Optimized polling of RAM `0xE600` to apply purple tints to specific tiles (248/249) during game phase transitions.
+  - **VRAM Cleaning**: Automatic clearing of Name Table rows 19 and 20 to black on phase changes for visual feedback.
   - **Keyboard Matrix**: Emulates PPI ports `0xA9` and `0xAA`. Supports MSX Row 8 (cursors and space bar) mapped to Godot keyboard inputs.
   - **Dynamic Scaling**: Automatically fits the 256x192 MSX resolution to the Godot window.
 
