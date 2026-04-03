@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/msx_screen2_engine/msx_screen2_engine.gd" id="1"]
+
+[node name="MSXScreen2Engine" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Z80Node" type="Z80Node" parent="."]
+
+[node name="Screen" type="Sprite2D" parent="."]
+centered = false

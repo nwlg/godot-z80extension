@@ -17,6 +17,13 @@ const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 var sprite_nodes: Array = []
 var sprite_container: Node2D
 var last_phase_val: int = -1
+var audio_players: Dictionary = {}
+var last_ay: int = 0
+var last_burp: int = 0
+var last_jump: int = 0
+var last_startgame_state: bool = false
+var last_gameover_state: bool = false
+var ufo_cooldown: int = 0
 
 # ── Keyboard Matrix (PPI) ─────────────────────────────────────────────────────
 var keyboard_matrix: PackedByteArray = PackedByteArray()
@@ -94,12 +101,13 @@ const MSX_W := SCREEN_COLS * 8  # 256
 const MSX_H := SCREEN_ROWS * 8  # 192
 
 func _ready() -> void:
-	Engine.physics_ticks_per_second = 50
+	Engine.physics_ticks_per_second = 60
 	Engine.max_physics_steps_per_frame = 1
 
 	_vdp_init()
 	_init_sprites()
 	_init_tile_shader()
+	_init_sounds()
 
 	cpu.set_port_in_callback(Callable(self, "_on_port_in"))
 	cpu.set_port_out_callback(Callable(self, "_on_port_out"))
@@ -141,6 +149,7 @@ func _physics_process(_delta: float) -> void:
 	_update_keyboard_matrix()
 	cpu.execute_cycles(71591)
 	_poll_phase_change()
+	_poll_sounds()
 	_render_tilemap()
 	_render_sprites()
 
@@ -259,3 +268,68 @@ func _poll_phase_change() -> void:
 		var purple_enabled := (current_phase % 4) >= 2
 		if tilemap.material is ShaderMaterial:
 			tilemap.material.set_shader_parameter("purple_enabled", purple_enabled)
+
+func _init_sounds() -> void:
+	for sname in ["ay", "burp", "jump", "startgame", "gameover", "ufo"]:
+		var asp := AudioStreamPlayer.new()
+		var stream = load("res://sound/%s.wav" % sname)
+		if stream:
+			asp.stream = stream
+			add_child(asp)
+			audio_players[sname] = asp
+		else:
+			push_error("Could not load sound: res://sound/%s.wav" % sname)
+
+func _play_sound(sname: String) -> void:
+	if audio_players.has(sname):
+		audio_players[sname].play()
+
+func _poll_sounds() -> void:
+	# ay -> 0xE41C
+	var v_ay = cpu.mem_read(0xE41C)
+	if v_ay != 0 and last_ay == 0:
+		_play_sound("ay")
+	last_ay = v_ay
+		
+	# burp -> 0xE41D
+	var v_burp = cpu.mem_read(0xE41D)
+	if v_burp != 0 and last_burp == 0:
+		_play_sound("burp")
+	last_burp = v_burp
+		
+	# jump -> 0xE4F0
+	var v_jump = cpu.mem_read(0xE4F0)
+	if v_jump != 0 and last_jump == 0:
+		_play_sound("jump")
+	last_jump = v_jump
+
+	# startgame -> vram 0x1972==0x21, 0x1aa9==0x30, 0x1aaa==0x31
+	# Added: 0x1826==0x00, 0x1827==0x30, 0x1828==0x30, 0x1abc==0xd0
+	var cond_start = (vram[0x1972] == 0x21 and vram[0x1aa9] == 0x30 and vram[0x1aaa] == 0x31 and
+					  vram[0x1826] == 0x00 and vram[0x1827] == 0x30 and vram[0x1828] == 0x30 and
+					  vram[0x1abc] == 0xd0)
+	if cond_start and not last_startgame_state:
+		_play_sound("startgame")
+	last_startgame_state = cond_start
+
+	# gameover -> vram 0x1974==0x21
+	var cond_gameover = (vram[0x1974] == 0x21)
+	if cond_gameover and not last_gameover_state:
+		_play_sound("gameover")
+	last_gameover_state = cond_gameover
+
+	# ufo -> any sprite pattern == 0x54, cooldown 60 frames
+	if ufo_cooldown > 0:
+		ufo_cooldown -= 1
+	
+	if ufo_cooldown <= 0:
+		var ufo_found := false
+		for i in range(SPRITE_COUNT):
+			var base := SAT_BASE + i * 4
+			# Condition: pattern 0x54 and Y coordinate != 0xD1 (hidden)
+			if vram[base + 2] == 0x54 and vram[base + 0] != 0xD1:
+				ufo_found = true
+				break
+		if ufo_found:
+			_play_sound("ufo")
+			ufo_cooldown = 60

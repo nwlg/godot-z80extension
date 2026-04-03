@@ -1,0 +1,13 @@
+  PC=406A
+  SP=F08E
+  AF=3F2D
+  BC=0001
+  DE=406A
+  HL=4004
+  IX=406A
+  IY=012C
+  AF'=F4A0
+  BC'=04F3
+  DE'=550C
+  HL'=406A
+

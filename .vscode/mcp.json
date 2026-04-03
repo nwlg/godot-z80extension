@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "mcp-openmsx": {
+      "command": "npx",
+      "args": ["@nataliapc/mcp-openmsx"],
+      "env": {
+        "OPENMSX_SHARE_DIR": "/opt/openMSX/share/"
+      }
+    }
+  }
+}
