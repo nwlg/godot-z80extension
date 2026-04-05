@@ -1,0 +1,83 @@
+llamadas a funcion bios wrtpsg
+0x5F49 y 0x5F5A
+
+
+
+Arquitectura del sonido de paso en Step Up                                                            
+                                                                                                        
+  Cadena de llamadas (cada frame a 50Hz)                                                                
+                                                                                                        
+  VBI interrupt → RST 38 → BIOS → H.TIMI (0xFD9F) → JP 0x59C4
+  0x59C4: CALL 0x5E42       ; dec (0xE00A), si =0 → llama motor sonido                                  
+  0x59C7: ...               ; guard de reestrancia en 0xE004                                            
+  0x59D5: LD HL,(0xE002)    ; carga tabla de objetos → apunta a 0xE423                                  
+           → loop sobre objetos (10 entidades)                                                          
+                                                                                                        
+  El sonido de paso en concreto                                                                         
+                                                                                                        
+  El handler de movimiento (loop con B=2,1,0) procesa 3 entidades con datos de 14 bytes cada una:       
+  B=2 → datos en 0xE028 (enemigo)
+  B=1 → datos en 0xE01A (enemigo)                                                                       
+  B=0 → datos en 0xE00C (PROTAGONISTA ←)                                                                
+   
+  La lógica de disparo está en ROM 0x5EB0-0x5EBA:                                                       
+  LD A,C       ; C = estado de movimiento/joystick
+  AND 0x0F     ; nibble bajo                                                                            
+  JR Z, skip   ; si 0 → no sonido                                                                       
+  DEC A                                                                                                 
+  PUSH BC                                                                                               
+  LD C,(IX+7)  ; carga parámetro de tono = (0xE013) = 0x02
+  CALL 0x5F14  ; ← AQUÍ se dispara el sonido de paso                                                    
+                                                                                                        
+  RAM relevante del protagonista (IX = 0xE00C)
+                                                                                                        
+  ┌───────────┬────────┬──────────────┬──────────────┬─────────────────────────────┐                    
+  │ Dirección │ Offset │    Nombre    │ Valor actual │             Rol             │                    
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤                    
+  │ 0xE00C    │ IX+0   │ X position   │ 0x68         │ posición X                  │
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤                    
+  │ 0xE00D    │ IX+1   │ Y position   │ 0x58         │ posición Y                  │                    
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤
+  │ 0xE00E    │ IX+2   │ vel/dir      │ 0xFE         │ dirección/velocidad         │                    
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤
+  │ 0xE010    │ IX+4   │ step counter │ 0x05         │ ⬅ CLAVE: determina si suena │
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤                    
+  │ 0xE013    │ IX+7   │ sound tone   │ 0x02         │ índice de tono del sonido   │
+  ├───────────┼────────┼──────────────┼──────────────┼─────────────────────────────┤                    
+  │ 0xE018    │ IX+12  │ step timer   │ 0x00         │ contador secundario         │
+  └───────────┴────────┴──────────────┴──────────────┴─────────────────────────────┘                    
+                  
+  Condición trigger exacta                                                                              
+   
+  El sonido suena cuando (0xE010) & 0x0F ≠ 0 — es decir, cuando el nibble bajo del step counter es      
+  distinto de cero. Este valor cicla mientras el protagonista anda.
+                                                                                                        
+  El sonido se para (no suena ese frame) cuando el nibble bajo es 0, lo que crea el efecto de "paso     
+  periódico" en lugar de sonar cada frame.
+                                                                                                        
+  Para tu proyecto Godot
+
+  En tu emulador Z80, puedes monitorizar 0xE010: cuando su nibble bajo transiciona de 0 a cualquier     
+  valor ≠0 (mientras hay input de movimiento), ahí se dispara el paso. El tono usado es índice 2 de la
+  tabla ROM en 0x5F77.                                                                                  
+                  
+  ¿Quieres que profundice en algún aspecto? ¿Cómo es exactamente la tabla de tonos en 0x5F77, o cómo    
+  cicla el step counter?
+  
+  
+  
+  0x5fd8 0x5fd9 (0x50) lee estos dos sonido paso
+  
+  0xe01e paso?
+  
+  debug set_condition {[vpeek 0x01aaa] != 0x31}
+  
+  Exact 128×64 pixel sprite sheet containing two perfectly aligned 64×64 frames side by side, thin 1-pixel black vertical separator in the middle.
+
+Left frame (Animation Frame 1): cute cat side-view walking to the right, left front paw extended forward, right back paw behind in natural walking stride, tail swinging naturally, body centered in the 64×64 box.
+
+Right frame (Animation Frame 2): same cute cat side-view walking to the right, right front paw now extended forward, left back paw behind continuing the exact same walking cycle, tail in opposite position, body slightly advanced so the two frames loop seamlessly.
+
+Classic retro 8-bit pixel art style, NES / Master System aesthetic, pixel perfect, extremely sharp crisp pixels, no anti-aliasing at all, no smoothing, no blur, no filters, hard edges only, perfect square pixel grid visible, clean black outlines, vibrant limited retro color palette but colors are not restricted, transparent background, side view, clean and game-ready sprites.
+
+Style: pure 8-bit retro pixel art, no modern effects, no gradients, no soft edges.

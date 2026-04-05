@@ -1,9 +1,10 @@
 {
   "mcpServers": {
     "mcp-openmsx": {
-      "command": "npx",
+      "command": "/home/bitvision/.nvm/versions/node/v20.20.2/bin/npx",
       "args": ["@nataliapc/mcp-openmsx"],
       "env": {
+        "OPENMSX_EXECUTABLE": "/usr/local/bin/openmsx",
         "OPENMSX_SHARE_DIR": "/opt/openMSX/share/"
       }
     }

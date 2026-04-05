@@ -21,6 +21,9 @@ var audio_players: Dictionary = {}
 var last_ay: int = 0
 var last_burp: int = 0
 var last_jump: int = 0
+var last_step: int = 0
+var last_count: int = 0
+var last_nextstage: int = 0
 var last_startgame_state: bool = false
 var last_gameover_state: bool = false
 var ufo_cooldown: int = 0
@@ -269,8 +272,15 @@ func _poll_phase_change() -> void:
 		if tilemap.material is ShaderMaterial:
 			tilemap.material.set_shader_parameter("purple_enabled", purple_enabled)
 
+func _are_phase_lines_blank() -> bool:
+	var vram_row_start := 0x1800 + 19 * 32
+	for i in range(64):
+		if vram[vram_row_start + i] != 0:
+			return false
+	return true
+
 func _init_sounds() -> void:
-	for sname in ["ay", "burp", "jump", "startgame", "gameover", "ufo"]:
+	for sname in ["ay", "burp", "jump", "startgame", "gameover", "ufo", "step", "count", "nhe", "nextstage"]:
 		var asp := AudioStreamPlayer.new()
 		var stream = load("res://sound/%s.wav" % sname)
 		if stream:
@@ -317,6 +327,25 @@ func _poll_sounds() -> void:
 	if cond_gameover and not last_gameover_state:
 		_play_sound("gameover")
 	last_gameover_state = cond_gameover
+
+	# step + count comparten la misma dirección 0xE01E
+	var v_e01e = cpu.mem_read(0xE01E)
+	if v_e01e == 0x07 and last_step == 0x06:   # step: 0x06 -> 0x07
+		_play_sound("step")
+	if v_e01e == 0x00 and last_count == 0x05:  # count/nhe: 0x05 -> 0x00
+		if _are_phase_lines_blank():
+			_play_sound("count")
+		else:
+			_play_sound("nhe")
+	last_step  = v_e01e
+	last_count = v_e01e
+
+	# TODO: This one doesn't work !!!!!!!!!!!!! ********************************
+	# nextstage -> vram 0x1aaa cambia entre valores 0x30-0x39
+	var v_nextstage := vram[0x1aaa]
+	if v_nextstage != last_nextstage and v_nextstage >= 0x30 and v_nextstage <= 0x39 and last_nextstage >= 0x30 and last_nextstage <= 0x39:
+		_play_sound("nextstage")
+	last_nextstage = v_nextstage
 
 	# ufo -> any sprite pattern == 0x54, cooldown 60 frames
 	if ufo_cooldown > 0:

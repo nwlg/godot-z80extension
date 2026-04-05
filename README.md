@@ -136,6 +136,11 @@ The project includes three main scenes to demonstrate different aspects of the Z
   - **Phase-Based Tinting**: Optimized polling of RAM `0xE600` to apply purple tints to specific tiles (248/249) during game phase transitions.
   - **VRAM Cleaning**: Automatic clearing of Name Table rows 19 and 20 to black on phase changes for visual feedback.
   - **Keyboard Matrix**: Emulates PPI ports `0xA9` and `0xAA`. Supports MSX Row 8 (cursors and space bar) mapped to Godot keyboard inputs.
+  - **Audio Engine**: Integrated `AudioStreamPlayer` system for game sounds.
+    - **Dynamic Triggers**: Polling system for RAM/VRAM conditions to trigger sound effects:
+      - **RAM Traps**: `ay` (0xE41C), `burp` (0xE41D), `jump` (0xE4F0).
+      - **Complex VRAM Events**: `startgame`, `gameover` (0x1974), `ufo` (sprite pattern 0x54).
+      - **State-Based Audio**: `step`, `count`, `nhe` (RAM 0xE01E transitions), `nextstage` (VRAM 0x1aaa).
   - **Dynamic Scaling**: Automatically fits the 256x192 MSX resolution to the Godot window.
 
 ### TMS9918A VDP Implementation
