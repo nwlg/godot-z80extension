@@ -34,7 +34,11 @@ void Z80Node::_handle_bus() {
     if (_pins & Z80_RD) {
       Z80_SET_DATA(_pins, _ram[addr]);
     } else if (_pins & Z80_WR) {
-      _ram[addr] = Z80_GET_DATA(_pins);
+      uint8_t data = Z80_GET_DATA(_pins);
+      _ram[addr] = data;
+      if (_mem_write_callback.is_valid()) {
+        _mem_write_callback.call((int)addr, (int)data);
+      }
     }
   }
   // I/O access
@@ -313,6 +317,10 @@ void Z80Node::set_port_out_callback(const Callable &cb) {
   _port_out_callback = cb;
 }
 
+void Z80Node::set_mem_write_callback(const Callable &cb) {
+  _mem_write_callback = cb;
+}
+
 // ─── Bind methods ────────────────────────────────────────────────────────────
 
 void Z80Node::_bind_methods() {
@@ -320,6 +328,8 @@ void Z80Node::_bind_methods() {
                        &Z80Node::set_port_in_callback);
   ClassDB::bind_method(D_METHOD("set_port_out_callback", "callback"),
                        &Z80Node::set_port_out_callback);
+  ClassDB::bind_method(D_METHOD("set_mem_write_callback", "callback"),
+                       &Z80Node::set_mem_write_callback);
   ClassDB::bind_method(D_METHOD("get_memory"), &Z80Node::get_memory);
   ClassDB::bind_method(D_METHOD("set_memory", "data"), &Z80Node::set_memory);
   ClassDB::bind_method(D_METHOD("mem_read", "addr"), &Z80Node::mem_read);

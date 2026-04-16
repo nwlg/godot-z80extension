@@ -11,7 +11,7 @@ const SCREEN_ROWS := 24
 # ── Sprites ───────────────────────────────────────────────────────────────────
 const SAT_BASE     := 0x1B00   # Sprite Attribute Table en VRAM
 const SPRITE_COUNT := 32       # Máximo 32 planos MSX
-const SPRITE_SIZE  := 16       # 16x16 píxeles
+const SPRITE_SIZE  := 64       # 64x64 píxeles (x4)
 const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 
 var sprite_nodes: Array = []
@@ -100,8 +100,8 @@ func _vdp_status_read() -> int:
 
 # ── Godot ─────────────────────────────────────────────────────────────────────
 
-const MSX_W := SCREEN_COLS * 8  # 256
-const MSX_H := SCREEN_ROWS * 8  # 192
+const MSX_W := SCREEN_COLS * 32  # 1024
+const MSX_H := SCREEN_ROWS * 32  # 768
 
 func _ready() -> void:
 	Engine.physics_ticks_per_second = 60
@@ -114,9 +114,6 @@ func _ready() -> void:
 
 	cpu.set_port_in_callback(Callable(self, "_on_port_in"))
 	cpu.set_port_out_callback(Callable(self, "_on_port_out"))
-
-	get_viewport().size_changed.connect(_fit_tilemap)
-	_fit_tilemap()
 
 	var path := "res://msx/stepup_memdump_start_0x4122.bin"
 	if FileAccess.file_exists(path):
@@ -138,13 +135,6 @@ func _ready() -> void:
 		"IM":  1,
 		"PC":  0x4122,
 	})
-
-func _fit_tilemap() -> void:
-	var vp    := get_viewport().get_visible_rect().size
-	var scale := Vector2(vp.x / MSX_W, vp.y / MSX_H)
-	tilemap.scale = scale
-	if sprite_container:
-		sprite_container.scale = scale
 
 func _physics_process(_delta: float) -> void:
 	vdp_status |= 0x9F
@@ -221,7 +211,7 @@ func _render_sprites() -> void:
 			SPRITE_SIZE,
 			SPRITE_SIZE
 		)
-		sp.position = Vector2(x_pos, screen_y)
+		sp.position = Vector2(x_pos * 4, screen_y * 4)
 		sp.visible  = true
 
 func _render_tilemap() -> void:

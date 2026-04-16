@@ -4,8 +4,8 @@
       "command": "/home/bitvision/.nvm/versions/node/v20.20.2/bin/npx",
       "args": ["@nataliapc/mcp-openmsx"],
       "env": {
-        "OPENMSX_EXECUTABLE": "/usr/local/bin/openmsx",
-        "OPENMSX_SHARE_DIR": "/opt/openMSX/share/"
+        "OPENMSX_EXECUTABLE": "/opt/openMSX/bin/openmsx20",
+        "OPENMSX_SHARE_DIR": "/opt/openMSX/share"
       }
     }
   }
