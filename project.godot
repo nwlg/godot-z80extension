@@ -21,15 +21,14 @@ window/size/viewport_width=1024
 window/size/viewport_height=768
 window/size/mode=2
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
-
-[physics]
-
-3d/physics_engine="Jolt Physics"
 
 [environment]
 
 defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
 
 [rendering]
 

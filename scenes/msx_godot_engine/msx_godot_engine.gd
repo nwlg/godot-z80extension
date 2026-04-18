@@ -17,6 +17,13 @@ const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 var sprite_nodes: Array = []
 var sprite_container: Node2D
 var logo_sprite: Sprite2D
+var logo_static_tex: Texture2D
+var logo_frames: Array = []
+var logo_state: int = 0   # 0=IDLE 1=ANIM_FWD 2=WAIT_REV 3=ANIM_REV
+var logo_counter: int = 0
+
+const LOGO_WAIT_TICKS  := 60  # 1 segundo a 60 Hz
+const LOGO_FRAME_TICKS := 6   # 10 fps (6 ticks por frame)
 var last_phase_val: int = -1
 var audio_players: Dictionary = {}
 var last_ay: int = 0
@@ -180,8 +187,12 @@ func _init_sprites() -> void:
 		sprite_nodes.append(sp)
 
 func _init_logo() -> void:
+	logo_static_tex = load("res://msx/stepup_logo.png")
+	for i in range(10):
+		logo_frames.append(load("res://msx/stepup_logo_frames/frame_%02d.png" % i))
+
 	logo_sprite = Sprite2D.new()
-	logo_sprite.texture = load("res://msx/stepup_logo.png")
+	logo_sprite.texture = logo_static_tex
 	logo_sprite.centered = false
 	logo_sprite.position = Vector2(288, 192)
 	logo_sprite.z_index = SPRITE_COUNT + 1
@@ -189,7 +200,43 @@ func _init_logo() -> void:
 	add_child(logo_sprite)
 
 func _update_logo_visibility() -> void:
-	logo_sprite.visible = (vram[0x18c9] == 172 and vram[0x18e9] == 173)
+	var cond := (vram[0x18c9] == 172 and vram[0x18e9] == 173)
+	if not cond:
+		if logo_sprite.visible:
+			logo_sprite.visible = false
+			logo_state   = 0
+			logo_counter = 0
+		return
+
+	logo_sprite.visible = true
+	logo_counter += 1
+
+	match logo_state:
+		0:  # IDLE — muestra estático, espera 1s
+			logo_sprite.texture = logo_static_tex
+			if logo_counter >= LOGO_WAIT_TICKS:
+				logo_state   = 1
+				logo_counter = 0
+		1:  # ANIM_FWD
+			var fi := logo_counter / LOGO_FRAME_TICKS
+			if fi >= logo_frames.size():
+				logo_state   = 2
+				logo_counter = 0
+			else:
+				logo_sprite.texture = logo_frames[fi]
+		2:  # WAIT_REV — mantiene último frame, espera 1s
+			logo_sprite.texture = logo_frames[logo_frames.size() - 1]
+			if logo_counter >= LOGO_WAIT_TICKS:
+				logo_state   = 3
+				logo_counter = 0
+		3:  # ANIM_REV
+			var fi := (logo_frames.size() - 1) - (logo_counter / LOGO_FRAME_TICKS)
+			if fi < 0:
+				logo_state   = 0
+				logo_counter = 0
+				logo_sprite.texture = logo_static_tex
+			else:
+				logo_sprite.texture = logo_frames[fi]
 
 func _render_sprites() -> void:
 	for plane in range(SPRITE_COUNT):
