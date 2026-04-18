@@ -16,6 +16,7 @@ const SPRITE_COLS  := 16       # columnas en stepup_sprites.png
 
 var sprite_nodes: Array = []
 var sprite_container: Node2D
+var logo_sprite: Sprite2D
 var last_phase_val: int = -1
 var audio_players: Dictionary = {}
 var last_ay: int = 0
@@ -111,6 +112,7 @@ func _ready() -> void:
 	_init_sprites()
 	_init_tile_shader()
 	_init_sounds()
+	_init_logo()
 
 	cpu.set_port_in_callback(Callable(self, "_on_port_in"))
 	cpu.set_port_out_callback(Callable(self, "_on_port_out"))
@@ -145,6 +147,7 @@ func _physics_process(_delta: float) -> void:
 	_poll_sounds()
 	_render_tilemap()
 	_render_sprites()
+	_update_logo_visibility()
 
 func _on_port_in(port: int) -> int:
 	match port:
@@ -175,6 +178,18 @@ func _init_sprites() -> void:
 		sp.z_index = SPRITE_COUNT - i  # plano 0 encima de todos
 		sprite_container.add_child(sp)
 		sprite_nodes.append(sp)
+
+func _init_logo() -> void:
+	logo_sprite = Sprite2D.new()
+	logo_sprite.texture = load("res://msx/stepup_logo.png")
+	logo_sprite.centered = false
+	logo_sprite.position = Vector2(288, 192)
+	logo_sprite.z_index = SPRITE_COUNT + 1
+	logo_sprite.visible = false
+	add_child(logo_sprite)
+
+func _update_logo_visibility() -> void:
+	logo_sprite.visible = (vram[0x18c9] == 172 and vram[0x18e9] == 173)
 
 func _render_sprites() -> void:
 	for plane in range(SPRITE_COUNT):
