@@ -164,6 +164,32 @@ var r: Dictionary = Z80Dasm.disasm(rd, pc)
 
 ---
 
+## Step Up — Complete Z80Node Example
+
+**Step Up** (Toshiba-EMI, 1983) is a full working example of Z80Node in action. It runs the original unmodified MSX ROM inside the Godot engine using a technique called **HLE port** (High-Level Emulation port): the Z80 CPU executes the real game code cycle-accurately, while the VDP (TMS9918A), audio, and keyboard are reimplemented in GDScript and rendered through Godot's modern pipeline.
+
+<p align="center">
+  <img src="msx/intro.png" alt="Step Up — cover" width="480"/>
+</p>
+
+| Original MSX | Godot Engine |
+|:---:|:---:|
+| ![Original](msx/oldgame.png) | ![Godot](msx/newgame.png) |
+
+### What it demonstrates
+
+- **Full VDP emulation** — two-byte latch, VRAM read/write, Name Table and Sprite Attribute Table rendering.
+- **32 hardware sprites** (16×16, 4× scaled) with per-plane priority and color attribute tinting.
+- **Keyboard matrix** via PPI ports `0xA9`/`0xAA` — MSX Row 8 mapped to Godot inputs.
+- **Audio triggers** — RAM/VRAM polling drives `AudioStreamPlayer` events (jump, step, UFO, game over…).
+- **VRAM injection** — credits and overlay data written into VRAM each frame without touching the ROM.
+- **Sprite animation** — fire sprites animated by substituting atlas regions at render time.
+- **Logo overlay** — `Sprite2D` shown/hidden and animated based on live VRAM conditions.
+
+The scene is at `res://scenes/msx_godot_engine/msx_godot_engine.tscn` and its script is the recommended starting point for building your own MSX-style game runner on top of Z80Node.
+
+---
+
 ## Full MSX Example (GDScript)
 
 ```gdscript

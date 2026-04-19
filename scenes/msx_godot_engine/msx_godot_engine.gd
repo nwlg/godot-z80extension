@@ -25,6 +25,11 @@ var logo_counter: int = 0
 const LOGO_WAIT_TICKS  := 60  # 1 segundo a 60 Hz
 const LOGO_FRAME_TICKS := 6   # 10 fps (6 ticks por frame)
 var anim_tick: int = 0        # contador global de animación (60 Hz)
+var intro_active: bool = true
+var intro_ticks:  int  = 0
+var intro_sprite: Sprite2D
+var intro_bg: ColorRect
+const INTRO_DURATION := 240  # 4 segundos a 60 Hz
 var last_phase_val: int = -1
 var audio_players: Dictionary = {}
 var last_ay: int = 0
@@ -117,6 +122,7 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = 1
 
 	_vdp_init()
+	_init_intro()
 	_init_sprites()
 	_init_tile_shader()
 	_init_sounds()
@@ -147,13 +153,25 @@ func _ready() -> void:
 	})
 
 func _physics_process(_delta: float) -> void:
+	if intro_active:
+		intro_ticks += 1
+		if intro_ticks >= INTRO_DURATION or Input.is_key_pressed(KEY_SPACE):
+			intro_active = false
+			intro_sprite.queue_free()
+			intro_bg.queue_free()
+			tilemap.visible = true
+		return
+
 	anim_tick += 1
+	if anim_tick == 60:
+		sprite_container.visible = true
 	vdp_status |= 0x9F
 	cpu.trigger_int(0xFF)
 	_update_keyboard_matrix()
 	cpu.execute_cycles(71591)
 	_poll_phase_change()
 	_poll_sounds()
+	_inject_credits()
 	_render_tilemap()
 	_render_sprites()
 	_update_logo_visibility()
@@ -173,9 +191,27 @@ func _on_port_out(port: int, value: int) -> void:
 
 # ── Render ────────────────────────────────────────────────────────────────────
 
+func _init_intro() -> void:
+	intro_bg = ColorRect.new()
+	intro_bg.color = Color(0, 0, 0, 1)
+	intro_bg.size = Vector2(1024, 768)
+	intro_bg.z_index = 99
+	add_child(intro_bg)
+
+	intro_sprite = Sprite2D.new()
+	intro_sprite.texture = load("res://msx/intro.png")
+	intro_sprite.centered = true
+	intro_sprite.position = Vector2(512, 384)
+	intro_sprite.z_index = 100
+	add_child(intro_sprite)
+
+	# Ocultar juego durante intro
+	tilemap.visible = false
+
 func _init_sprites() -> void:
 	sprite_container = Node2D.new()
 	sprite_container.z_index = 1
+	sprite_container.visible = false
 	add_child(sprite_container)
 	var tex: Texture2D = load("res://msx/stepup_sprites.png")
 	for i in range(SPRITE_COUNT):
@@ -282,6 +318,15 @@ func _render_sprites() -> void:
 		)
 		sp.position = Vector2(x_pos * 4, screen_y * 4)
 		sp.visible  = true
+
+const CREDITS_TEXT := "Hybrid HLE by DiHalt"
+const CREDITS_ADDR := 0x1a69
+
+func _inject_credits() -> void:
+	if vram[0x1a34] != 0x62 or vram[0x1a35] != 0x79:
+		return
+	for i in range(CREDITS_TEXT.length()):
+		vram[CREDITS_ADDR + i] = CREDITS_TEXT.unicode_at(i)
 
 func _render_tilemap() -> void:
 	# TMS9918A name table fija en 0x1800 (32x24 tiles)
