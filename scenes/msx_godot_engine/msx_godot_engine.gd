@@ -24,6 +24,7 @@ var logo_counter: int = 0
 
 const LOGO_WAIT_TICKS  := 60  # 1 segundo a 60 Hz
 const LOGO_FRAME_TICKS := 6   # 10 fps (6 ticks por frame)
+var anim_tick: int = 0        # contador global de animación (60 Hz)
 var last_phase_val: int = -1
 var audio_players: Dictionary = {}
 var last_ay: int = 0
@@ -146,6 +147,7 @@ func _ready() -> void:
 	})
 
 func _physics_process(_delta: float) -> void:
+	anim_tick += 1
 	vdp_status |= 0x9F
 	cpu.trigger_int(0xFF)
 	_update_keyboard_matrix()
@@ -264,6 +266,11 @@ func _render_sprites() -> void:
 		var screen_y := (y_raw + 1) & 0xFF
 
 		var sprite_idx := pat / 4
+		# Animación de fuego: sprites 23↔39 y 24↔40, alternando cada 30 ticks (0.5s)
+		if sprite_idx == 23 and (anim_tick / 30) % 2 == 1:
+			sprite_idx = 39
+		elif sprite_idx == 24 and (anim_tick / 30) % 2 == 1:
+			sprite_idx = 40
 		var atlas_col  := sprite_idx % SPRITE_COLS
 		var atlas_row  := sprite_idx / SPRITE_COLS
 
