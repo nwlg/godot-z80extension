@@ -166,7 +166,7 @@ var r: Dictionary = Z80Dasm.disasm(rd, pc)
 
 ## Step Up — Complete Z80Node Example
 
-**Step Up** (Toshiba-EMI, 1983) is a full working example of Z80Node in action. It runs the original unmodified MSX ROM inside the Godot engine using a technique called **HLE port** (High-Level Emulation port): the Z80 CPU executes the real game code cycle-accurately, while the VDP (TMS9918A), audio, and keyboard are reimplemented in GDScript and rendered through Godot's modern pipeline.
+**Step Up** (Toshiba-EMI, 1983) is a full working example of Z80Node in action. It runs the original unmodified MSX ROM inside the Godot engine using a technique called **Hybrid HLE port** (High-Level Emulation port): the Z80 CPU executes the real game code cycle-accurately, while the VDP (TMS9918A), audio, and keyboard are reimplemented in GDScript and rendered through Godot's modern pipeline.
 
 <p align="center">
   <img src="msx/intro.png" alt="Step Up — cover" width="480"/>
@@ -174,7 +174,7 @@ var r: Dictionary = Z80Dasm.disasm(rd, pc)
 
 | Original MSX | Godot Engine |
 |:---:|:---:|
-| ![Original](msx/oldgame.png) | ![Godot](msx/newgame.png) |
+| <img src="msx/oldgame.png" width="400"/> | <img src="msx/newgame.png" width="400"/> |
 
 ### What it demonstrates
 
